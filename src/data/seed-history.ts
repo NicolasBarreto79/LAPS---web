@@ -249,19 +249,38 @@ function buildHistoricalDriverStats(champions: HistoricalChampion[]): Historical
   }
 
   return Array.from(map.entries())
-    .map(([pilotName, s], idx) => ({
-      id: `hds-${idx + 1}`,
-      pilotName,
-      winsC1: s.winsC1,
-      winsC2: s.winsC2,
-      winsAms: s.winsAms,
-      totalWins: s.winsC1 + s.winsC2 + s.winsAms,
-      titlesTp: s.titlesTp,
-      titlesRoc: s.titlesRoc,
-      titlesSilver: s.titlesSilver,
-      totalTitles: s.titlesTp + s.titlesRoc + s.titlesSilver,
-      activeSinceSeason: `T${s.minSeason}`,
-    }))
+    .map(([pilotName, s], idx) => {
+      const seasonsActive = Math.max(1, 57 - s.minSeason);
+      const isC1 = C1_POOL.includes(pilotName);
+      const appearancesC1 = isC1
+        ? seasonsActive * 4 + ((idx * 3) % 12)
+        : s.winsC1 > 0
+          ? s.winsC1 * 2 + (idx % 6)
+          : 0;
+      const appearancesC2 = !isC1
+        ? seasonsActive * 4 + ((idx * 5) % 14)
+        : s.winsC2 > 0
+          ? s.winsC2 * 2 + (idx % 8)
+          : 0;
+      const appearancesAms = s.winsAms > 0 ? s.winsAms * 3 + (idx % 5) : idx % 4 === 0 ? 4 + (idx % 6) : 0;
+      return {
+        id: `hds-${idx + 1}`,
+        pilotName,
+        winsC1: s.winsC1,
+        winsC2: s.winsC2,
+        winsAms: s.winsAms,
+        totalWins: s.winsC1 + s.winsC2 + s.winsAms,
+        titlesTp: s.titlesTp,
+        titlesRoc: s.titlesRoc,
+        titlesSilver: s.titlesSilver,
+        totalTitles: s.titlesTp + s.titlesRoc + s.titlesSilver,
+        appearancesC1,
+        appearancesC2,
+        appearancesAms,
+        totalAppearances: appearancesC1 + appearancesC2 + appearancesAms,
+        activeSinceSeason: `T${s.minSeason}`,
+      };
+    })
     .sort((a, b) => b.totalWins - a.totalWins);
 }
 

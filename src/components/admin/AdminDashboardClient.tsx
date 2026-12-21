@@ -203,7 +203,7 @@ export function AdminDashboardClient() {
 
         <AdminSectionAccordion
           title="Datos Históricos"
-          subtitle="Buscá, creá, editá o eliminá campeones por temporada y victorias/títulos por piloto."
+          subtitle="Importá Excel o editá campeones, victorias, títulos y presencias históricas de C1 y C2."
           badge={`${data.historicalChampions.length} temporadas · ${data.historicalDriverStats.length} pilotos`}
           badgeTone="slate"
           open={openSections.history}

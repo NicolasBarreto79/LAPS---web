@@ -11,6 +11,11 @@ import { SEED_REGISTRATIONS } from '@/data/seed-registrations';
 import { createSupabaseBrowserClient, isSupabaseConfigured } from './supabase/client';
 import { uploadTransferReceipt } from './supabase/storage';
 import { generateReceiptCode, slugify } from './utils';
+import {
+  normalizeText,
+  type DriverStatMetric,
+  type ImportedDriverFields,
+} from './history-import';
 import type {
   Championship,
   ChampionshipDisplayMode,
@@ -18,6 +23,7 @@ import type {
   CreateRegistrationInput,
   DriverStanding,
   HistoricalChampion,
+  HistoricalClass,
   HistoricalDriverStat,
   HomeBannerSlide,
   LapsStoreSnapshot,
@@ -37,6 +43,7 @@ import type {
   SessionType,
   SiteContentSettings,
   SponsorItem,
+  SubLeague,
 } from '@/types/laps';
 
 const STORAGE_KEY = 'laps_store_v1';
@@ -430,7 +437,22 @@ export function hydrateStoreSnapshot(parsed: Partial<LapsStoreSnapshot>): LapsSt
       ? parsed.historicalChampions
       : seed.historicalChampions,
     historicalDriverStats: Array.isArray(parsed.historicalDriverStats)
-      ? parsed.historicalDriverStats
+      ? parsed.historicalDriverStats.map((d) => {
+          const appearancesC1 = Number(d.appearancesC1 ?? 0) || 0;
+          const appearancesC2 = Number(d.appearancesC2 ?? 0) || 0;
+          const appearancesAms = Number(d.appearancesAms ?? 0) || 0;
+          const computedTotal = appearancesC1 + appearancesC2 + appearancesAms;
+          return {
+            ...d,
+            appearancesC1,
+            appearancesC2,
+            appearancesAms,
+            totalAppearances:
+              typeof d.totalAppearances === 'number' && d.totalAppearances > 0
+                ? d.totalAppearances
+                : computedTotal,
+          };
+        })
       : seed.historicalDriverStats,
     registrations: Array.isArray(parsed.registrations) ? parsed.registrations : seed.registrations,
     featuredYoutubeUrl:
@@ -691,7 +713,7 @@ export async function fetchStoreData(): Promise<LapsStoreSnapshot> {
             }))
           : fallback.sanctions,
       historicalChampions:
-        histChampRes.data && histChampRes.data.length > 0
+        histChampRes.data && !histChampRes.error
           ? histChampRes.data.map((hc) => ({
               id: hc.id,
               raceClass: hc.race_class,
@@ -706,7 +728,7 @@ export async function fetchStoreData(): Promise<LapsStoreSnapshot> {
             }))
           : fallback.historicalChampions,
       historicalDriverStats:
-        histStatsRes.data && histStatsRes.data.length > 0
+        histStatsRes.data && !histStatsRes.error
           ? histStatsRes.data.map((ds) => ({
               id: ds.id,
               pilotName: ds.pilot_name,
@@ -718,6 +740,15 @@ export async function fetchStoreData(): Promise<LapsStoreSnapshot> {
               titlesRoc: ds.titles_roc,
               titlesSilver: ds.titles_silver,
               totalTitles: ds.total_titles,
+              appearancesC1: Number(ds.appearances_c1 ?? 0),
+              appearancesC2: Number(ds.appearances_c2 ?? 0),
+              appearancesAms: Number(ds.appearances_ams ?? 0),
+              totalAppearances: Number(
+                ds.total_appearances ??
+                  (Number(ds.appearances_c1 ?? 0) +
+                    Number(ds.appearances_c2 ?? 0) +
+                    Number(ds.appearances_ams ?? 0))
+              ),
               activeSinceSeason: ds.active_since_season,
             }))
           : fallback.historicalDriverStats,
@@ -1210,11 +1241,388 @@ export async function deleteHistoricalDriverStat(id: string): Promise<void> {
   saveLocalStore(store);
 }
 
+export async function clearAllHistoricalChampions(): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.from('historical_champions').delete().neq('id', '');
+      return;
+    }
+  }
+  const store = loadLocalStore();
+  store.historicalChampions = [];
+  saveLocalStore(store);
+}
+
+export async function clearAllHistoricalDriverStats(): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.from('historical_driver_stats').delete().neq('id', '');
+      return;
+    }
+  }
+  const store = loadLocalStore();
+  store.historicalDriverStats = [];
+  saveLocalStore(store);
+}
+
+export async function clearAllHistoricalData(): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      await Promise.all([
+        supabase.from('historical_champions').delete().neq('id', ''),
+        supabase.from('historical_driver_stats').delete().neq('id', ''),
+      ]);
+      return;
+    }
+  }
+  const store = loadLocalStore();
+  store.historicalChampions = [];
+  store.historicalDriverStats = [];
+  saveLocalStore(store);
+}
+
+export async function clearHistoricalChampionsScope(
+  raceClass: HistoricalClass,
+  league: SubLeague
+): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      await supabase
+        .from('historical_champions')
+        .delete()
+        .eq('race_class', raceClass)
+        .eq('league', league);
+      return;
+    }
+  }
+  const store = loadLocalStore();
+  store.historicalChampions = store.historicalChampions.filter(
+    (h) => !(h.raceClass === raceClass && h.league === league)
+  );
+  saveLocalStore(store);
+}
+
+function zeroOutMetric(
+  stat: HistoricalDriverStat,
+  metric: DriverStatMetric
+): HistoricalDriverStat {
+  const winsC1 = metric === 'wins' ? 0 : stat.winsC1;
+  const winsC2 = metric === 'wins' ? 0 : stat.winsC2;
+  const winsAms = metric === 'wins' ? 0 : stat.winsAms;
+  const titlesTp = metric === 'titles' ? 0 : stat.titlesTp;
+  const titlesRoc = metric === 'titles' ? 0 : stat.titlesRoc;
+  const titlesSilver = metric === 'titles' ? 0 : stat.titlesSilver;
+  const appearancesC1 = metric === 'appearances' ? 0 : Number(stat.appearancesC1 ?? 0) || 0;
+  const appearancesC2 = metric === 'appearances' ? 0 : Number(stat.appearancesC2 ?? 0) || 0;
+  const appearancesAms = metric === 'appearances' ? 0 : Number(stat.appearancesAms ?? 0) || 0;
+
+  return {
+    ...stat,
+    winsC1,
+    winsC2,
+    winsAms,
+    totalWins: winsC1 + winsC2 + winsAms,
+    titlesTp,
+    titlesRoc,
+    titlesSilver,
+    totalTitles: titlesTp + titlesRoc + titlesSilver,
+    appearancesC1,
+    appearancesC2,
+    appearancesAms,
+    totalAppearances: appearancesC1 + appearancesC2 + appearancesAms,
+  };
+}
+
+function hasAnyDriverStat(stat: HistoricalDriverStat): boolean {
+  return (
+    stat.totalWins > 0 ||
+    stat.totalTitles > 0 ||
+    (stat.totalAppearances ?? 0) > 0
+  );
+}
+
+export async function clearDriverMetric(metric: DriverStatMetric): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      const patch =
+        metric === 'wins'
+          ? { wins_c1: 0, wins_c2: 0, wins_ams: 0 }
+          : metric === 'titles'
+            ? { titles_tp: 0, titles_roc: 0, titles_silver: 0 }
+            : { appearances_c1: 0, appearances_c2: 0, appearances_ams: 0 };
+      await supabase.from('historical_driver_stats').update(patch).neq('id', '');
+      return;
+    }
+  }
+  const store = loadLocalStore();
+  store.historicalDriverStats = store.historicalDriverStats
+    .map((stat) => zeroOutMetric(stat, metric))
+    .filter(hasAnyDriverStat);
+  saveLocalStore(store);
+}
+
+export async function clearDriverMetricForPilot(
+  id: string,
+  metric: DriverStatMetric
+): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      const patch =
+        metric === 'wins'
+          ? { wins_c1: 0, wins_c2: 0, wins_ams: 0 }
+          : metric === 'titles'
+            ? { titles_tp: 0, titles_roc: 0, titles_silver: 0 }
+            : { appearances_c1: 0, appearances_c2: 0, appearances_ams: 0 };
+      await supabase.from('historical_driver_stats').update(patch).eq('id', id);
+      return;
+    }
+  }
+  const store = loadLocalStore();
+  store.historicalDriverStats = store.historicalDriverStats
+    .map((stat) => (stat.id === id ? zeroOutMetric(stat, metric) : stat))
+    .filter(hasAnyDriverStat);
+  saveLocalStore(store);
+}
+
+export async function bulkImportHistoricalChampions(
+  rows: HistoricalChampion[],
+  mode: 'merge' | 'replace_scope' | 'replace_all',
+  scope?: { raceClass: HistoricalClass; league: SubLeague }
+): Promise<number> {
+  if (rows.length === 0) return 0;
+
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      if (mode === 'replace_all') {
+        await supabase.from('historical_champions').delete().neq('id', '');
+      } else if (mode === 'replace_scope') {
+        if (scope) {
+          await supabase
+            .from('historical_champions')
+            .delete()
+            .eq('race_class', scope.raceClass)
+            .eq('league', scope.league);
+        } else {
+          const pairs = new Map<string, { raceClass: HistoricalClass; league: SubLeague }>();
+          rows.forEach((r) => pairs.set(`${r.raceClass}__${r.league}`, { raceClass: r.raceClass, league: r.league }));
+          for (const pair of pairs.values()) {
+            await supabase
+              .from('historical_champions')
+              .delete()
+              .eq('race_class', pair.raceClass)
+              .eq('league', pair.league);
+          }
+        }
+      }
+      await supabase.from('historical_champions').upsert(
+        rows.map((row) => ({
+          id: row.id,
+          race_class: row.raceClass,
+          league: row.league,
+          season_number: row.seasonNumber,
+          season_label: row.seasonLabel,
+          year: row.year,
+          champion_name: row.championName,
+          runner_up_name: row.runnerUpName,
+          third_place_name: row.thirdPlaceName ?? null,
+          notes: row.notes ?? null,
+        }))
+      );
+      return rows.length;
+    }
+  }
+
+  const store = loadLocalStore();
+  let next: HistoricalChampion[];
+
+  if (mode === 'replace_all') {
+    next = [...rows];
+  } else if (mode === 'replace_scope') {
+    const scopeKeys = new Set<string>(
+      scope
+        ? [`${scope.raceClass}__${scope.league}`]
+        : rows.map((r) => `${r.raceClass}__${r.league}`)
+    );
+    const kept = store.historicalChampions.filter(
+      (h) => !scopeKeys.has(`${h.raceClass}__${h.league}`)
+    );
+    next = [...kept, ...rows];
+  } else {
+    const map = new Map<string, HistoricalChampion>(
+      store.historicalChampions.map((h) => [h.id, h])
+    );
+    rows.forEach((r) => map.set(r.id, r));
+    next = Array.from(map.values());
+  }
+
+  next.sort((a, b) => b.seasonNumber - a.seasonNumber || a.raceClass.localeCompare(b.raceClass));
+  store.historicalChampions = next;
+  saveLocalStore(store);
+  return rows.length;
+}
+
+export async function bulkImportHistoricalDriverStats(
+  rows: HistoricalDriverStat[],
+  mode: 'merge' | 'replace_metric' | 'replace_all',
+  importedFields?: Partial<ImportedDriverFields>,
+  targetMetric?: DriverStatMetric
+): Promise<number> {
+  if (rows.length === 0) return 0;
+
+  const store = isSupabaseConfigured() ? null : loadLocalStore();
+  const baseList: HistoricalDriverStat[] = store
+    ? mode === 'replace_metric' && targetMetric
+      ? store.historicalDriverStats.map((d) => zeroOutMetric(d, targetMetric))
+      : store.historicalDriverStats
+    : [];
+
+  const existingByName = new Map<string, HistoricalDriverStat>();
+  baseList.forEach((d) => {
+    existingByName.set(normalizeText(d.pilotName), d);
+  });
+
+  const shouldMergeExisting = mode === 'merge' || mode === 'replace_metric';
+
+  const mergedRows: HistoricalDriverStat[] = rows.map((row) => {
+    const rowPresC1 = Number(row.appearancesC1 ?? 0) || 0;
+    const rowPresC2 = Number(row.appearancesC2 ?? 0) || 0;
+    const rowPresAms = Number(row.appearancesAms ?? 0) || 0;
+    if (!shouldMergeExisting || !importedFields) {
+      return {
+        ...row,
+        totalWins: row.winsC1 + row.winsC2 + row.winsAms,
+        totalTitles: row.titlesTp + row.titlesRoc + row.titlesSilver,
+        appearancesC1: rowPresC1,
+        appearancesC2: rowPresC2,
+        appearancesAms: rowPresAms,
+        totalAppearances: rowPresC1 + rowPresC2 + rowPresAms,
+      };
+    }
+    const existing = existingByName.get(normalizeText(row.pilotName));
+    if (!existing) {
+      return {
+        ...row,
+        totalWins: row.winsC1 + row.winsC2 + row.winsAms,
+        totalTitles: row.titlesTp + row.titlesRoc + row.titlesSilver,
+        appearancesC1: rowPresC1,
+        appearancesC2: rowPresC2,
+        appearancesAms: rowPresAms,
+        totalAppearances: rowPresC1 + rowPresC2 + rowPresAms,
+      };
+    }
+    const winsC1 = importedFields.winsC1 ? row.winsC1 : existing.winsC1;
+    const winsC2 = importedFields.winsC2 ? row.winsC2 : existing.winsC2;
+    const winsAms = importedFields.winsAms ? row.winsAms : existing.winsAms;
+    const titlesTp = importedFields.titlesTp ? row.titlesTp : existing.titlesTp;
+    const titlesRoc = importedFields.titlesRoc ? row.titlesRoc : existing.titlesRoc;
+    const titlesSilver = importedFields.titlesSilver ? row.titlesSilver : existing.titlesSilver;
+    const appearancesC1 = importedFields.appearancesC1
+      ? rowPresC1
+      : Number(existing.appearancesC1 ?? 0) || 0;
+    const appearancesC2 = importedFields.appearancesC2
+      ? rowPresC2
+      : Number(existing.appearancesC2 ?? 0) || 0;
+    const appearancesAms = importedFields.appearancesAms
+      ? rowPresAms
+      : Number(existing.appearancesAms ?? 0) || 0;
+    const activeSinceSeason =
+      importedFields.activeSince && row.activeSinceSeason !== '—'
+        ? row.activeSinceSeason
+        : existing.activeSinceSeason;
+
+    return {
+      ...existing,
+      pilotName: row.pilotName,
+      winsC1,
+      winsC2,
+      winsAms,
+      totalWins: winsC1 + winsC2 + winsAms,
+      titlesTp,
+      titlesRoc,
+      titlesSilver,
+      totalTitles: titlesTp + titlesRoc + titlesSilver,
+      appearancesC1,
+      appearancesC2,
+      appearancesAms,
+      totalAppearances: appearancesC1 + appearancesC2 + appearancesAms,
+      activeSinceSeason,
+    };
+  });
+
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      if (mode === 'replace_all') {
+        await supabase.from('historical_driver_stats').delete().neq('id', '');
+      } else if (mode === 'replace_metric' && targetMetric) {
+        const patch =
+          targetMetric === 'wins'
+            ? { wins_c1: 0, wins_c2: 0, wins_ams: 0 }
+            : targetMetric === 'titles'
+              ? { titles_tp: 0, titles_roc: 0, titles_silver: 0 }
+              : { appearances_c1: 0, appearances_c2: 0, appearances_ams: 0 };
+        await supabase.from('historical_driver_stats').update(patch).neq('id', '');
+      }
+      await supabase.from('historical_driver_stats').upsert(
+        mergedRows.map((computed) => ({
+          id: computed.id,
+          pilot_name: computed.pilotName,
+          wins_c1: computed.winsC1,
+          wins_c2: computed.winsC2,
+          wins_ams: computed.winsAms,
+          titles_tp: computed.titlesTp,
+          titles_roc: computed.titlesRoc,
+          titles_silver: computed.titlesSilver,
+          active_since_season: computed.activeSinceSeason,
+        }))
+      );
+      return mergedRows.length;
+    }
+  }
+
+  if (store) {
+    let next: HistoricalDriverStat[];
+    if (mode === 'replace_all') {
+      next = mergedRows;
+    } else {
+      const map = new Map<string, HistoricalDriverStat>(
+        baseList.map((d) => [d.id, d])
+      );
+      mergedRows.forEach((r) => map.set(r.id, r));
+      next = Array.from(map.values()).filter(hasAnyDriverStat);
+    }
+    next.sort(
+      (a, b) =>
+        b.totalWins - a.totalWins ||
+        b.totalTitles - a.totalTitles ||
+        (b.totalAppearances ?? 0) - (a.totalAppearances ?? 0) ||
+        a.pilotName.localeCompare(b.pilotName)
+    );
+    store.historicalDriverStats = next;
+    saveLocalStore(store);
+  }
+  return mergedRows.length;
+}
+
 export async function upsertHistoricalDriverStat(stat: HistoricalDriverStat): Promise<void> {
+  const appearancesC1 = Number(stat.appearancesC1 ?? 0) || 0;
+  const appearancesC2 = Number(stat.appearancesC2 ?? 0) || 0;
+  const appearancesAms = Number(stat.appearancesAms ?? 0) || 0;
   const computed: HistoricalDriverStat = {
     ...stat,
     totalWins: stat.winsC1 + stat.winsC2 + stat.winsAms,
     totalTitles: stat.titlesTp + stat.titlesRoc + stat.titlesSilver,
+    appearancesC1,
+    appearancesC2,
+    appearancesAms,
+    totalAppearances: appearancesC1 + appearancesC2 + appearancesAms,
   };
 
   if (isSupabaseConfigured()) {

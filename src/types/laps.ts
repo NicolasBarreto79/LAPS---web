@@ -219,6 +219,10 @@ export interface HistoricalDriverStat {
   titlesRoc: number;
   titlesSilver: number;
   totalTitles: number;
+  appearancesC1?: number;
+  appearancesC2?: number;
+  appearancesAms?: number;
+  totalAppearances?: number;
   activeSinceSeason: string;
 }
 
