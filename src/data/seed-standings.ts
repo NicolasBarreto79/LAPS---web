@@ -1,0 +1,53 @@
+import type { DriverStanding } from '@/types/laps';
+
+export const SEED_STANDINGS: DriverStanding[] = [
+  // Clase 1 - Temporada 57 (individual por piloto)
+  { id: 'st-c1-01', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Martín Villalba', carModel: 'Fiat Uno Fire', carNumber: 1, points: 162, wins: 3, podiums: 5, fastestLaps: 2, racesStarted: 7 },
+  { id: 'st-c1-02', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Lucas Ferraro', carModel: 'VW Gol Trend C1', carNumber: 4, points: 149, wins: 2, podiums: 4, fastestLaps: 1, racesStarted: 7 },
+  { id: 'st-c1-03', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Nicolás Barreto', carModel: 'Fiat Uno Way', carNumber: 17, points: 138, wins: 1, podiums: 4, fastestLaps: 2, racesStarted: 7 },
+  { id: 'st-c1-04', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Tomás Aguirre', carModel: 'Renault Clio C1', carNumber: 11, points: 121, wins: 1, podiums: 3, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c1-05', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Federico Ledesma', carModel: 'Chevrolet Corsa C1', carNumber: 28, points: 109, wins: 0, podiums: 2, fastestLaps: 1, racesStarted: 7 },
+  { id: 'st-c1-06', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Gonzalo Pereyra', carModel: 'Fiat Uno Fire', carNumber: 9, points: 96, wins: 0, podiums: 1, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c1-07', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Diego Benítez', carModel: 'VW Gol Trend C1', carNumber: 33, points: 88, wins: 0, podiums: 1, fastestLaps: 0, racesStarted: 6 },
+  { id: 'st-c1-08', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Joaquín Salcedo', carModel: 'Renault Clio C1', carNumber: 22, points: 79, wins: 0, podiums: 1, fastestLaps: 1, racesStarted: 7 },
+  { id: 'st-c1-09', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Matías Albornoz', carModel: 'Fiat Uno Way', carNumber: 45, points: 71, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c1-10', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Facundo Godoy', carModel: 'Chevrolet Corsa C1', carNumber: 54, points: 63, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 6 },
+  { id: 'st-c1-11', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Cristian Rojas', carModel: 'Fiat Uno Fire', carNumber: 77, points: 54, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c1-12', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Julián Méndez', carModel: 'VW Gol Trend C1', carNumber: 19, points: 46, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 5 },
+  { id: 'st-c1-13', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Ezequiel Navarro', carModel: 'Renault Clio C1', carNumber: 88, points: 39, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 6 },
+  { id: 'st-c1-14', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Bruno Cáceres', carModel: 'Chevrolet Corsa C1', carNumber: 63, points: 32, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 5 },
+  { id: 'st-c1-15', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Damián Quiroga', carModel: 'Fiat Uno Way', carNumber: 91, points: 25, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 4 },
+  { id: 'st-c1-16', championshipId: 'champ-t57-c1', raceClass: 'C1', pilotName: 'Franco Herrera', carModel: 'Fiat Uno Fire', carNumber: 112, points: 18, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 4 },
+
+  // Clase 2 - Temporada 57 (individual por piloto)
+  { id: 'st-c2-01', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Turismo Promocional', pilotName: 'Santiago Pereyra', carModel: 'Volkswagen Up!', carNumber: 1, points: 168, wins: 3, podiums: 6, fastestLaps: 3, racesStarted: 7 },
+  { id: 'st-c2-02', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'ROC League', pilotName: 'Ramiro Quiroga', carModel: 'Chevrolet Corsa Classic', carNumber: 7, points: 152, wins: 2, podiums: 5, fastestLaps: 1, racesStarted: 7 },
+  { id: 'st-c2-03', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Turismo Promocional', pilotName: 'Valentín Sosa', carModel: 'Fiat Way', carNumber: 14, points: 136, wins: 1, podiums: 3, fastestLaps: 1, racesStarted: 7 },
+  { id: 'st-c2-04', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'ROC League', pilotName: 'Juan Cruz Díaz', carModel: 'Ford Ka Viral', carNumber: 23, points: 124, wins: 1, podiums: 3, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c2-05', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Silver League', pilotName: 'Agustín Morales', carModel: 'Renault Kwid', carNumber: 31, points: 112, wins: 0, podiums: 2, fastestLaps: 1, racesStarted: 7 },
+  { id: 'st-c2-06', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Silver League', pilotName: 'Maximiliano Torres', carModel: 'Volkswagen Up!', carNumber: 42, points: 101, wins: 0, podiums: 2, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c2-07', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Turismo Promocional', pilotName: 'Leandro Ibáñez', carModel: 'Chevrolet Corsa Classic', carNumber: 18, points: 92, wins: 0, podiums: 1, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c2-08', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'ROC League', pilotName: 'Rodrigo Vega', carModel: 'Suzuki Fun', carNumber: 55, points: 84, wins: 0, podiums: 1, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c2-09', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Silver League', pilotName: 'Alan Giménez', carModel: 'Fiat Way', carNumber: 66, points: 75, wins: 0, podiums: 0, fastestLaps: 1, racesStarted: 6 },
+  { id: 'st-c2-10', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Turismo Promocional', pilotName: 'Emiliano Paz', carModel: 'Ford Ka Viral', carNumber: 27, points: 67, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 7 },
+  { id: 'st-c2-11', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Silver League', pilotName: 'Nahuel Romero', carModel: 'Volkswagen Up!', carNumber: 74, points: 59, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 6 },
+  { id: 'st-c2-12', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'ROC League', pilotName: 'Sebastián Ortiz', carModel: 'Renault Kwid', carNumber: 81, points: 51, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 6 },
+  { id: 'st-c2-13', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Silver League', pilotName: 'Kevin Acosta', carModel: 'Chevrolet Corsa Classic', carNumber: 90, points: 43, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 6 },
+  { id: 'st-c2-14', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Turismo Promocional', pilotName: 'Luciano Flores', carModel: 'Suzuki Fun', carNumber: 36, points: 36, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 5 },
+  { id: 'st-c2-15', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Silver League', pilotName: 'Gaston Domínguez', carModel: 'Fiat Way', carNumber: 105, points: 28, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 5 },
+  { id: 'st-c2-16', championshipId: 'champ-t57-c2', raceClass: 'C2', subLeague: 'Silver League', pilotName: 'Iván Cabrera', carModel: 'Ford Ka Viral', carNumber: 118, points: 21, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 4 },
+
+  // Automobilista - Copa 2026 (individual por piloto)
+  { id: 'st-ams-01', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Ignacio Castellano', carModel: 'Stock Car V8', carNumber: 5, points: 119, wins: 2, podiums: 4, fastestLaps: 2, racesStarted: 5 },
+  { id: 'st-ams-02', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Lucas Ferraro', carModel: 'Stock Car V8', carNumber: 4, points: 108, wins: 2, podiums: 3, fastestLaps: 1, racesStarted: 5 },
+  { id: 'st-ams-03', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Marcos Rivarola', carModel: 'Super V8', carNumber: 12, points: 96, wins: 1, podiums: 3, fastestLaps: 1, racesStarted: 5 },
+  { id: 'st-ams-04', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Esteban Maldonado', carModel: 'Stock Car V8', carNumber: 20, points: 82, wins: 0, podiums: 2, fastestLaps: 1, racesStarted: 5 },
+  { id: 'st-ams-05', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Federico Ledesma', carModel: 'Super V8', carNumber: 28, points: 73, wins: 0, podiums: 1, fastestLaps: 0, racesStarted: 5 },
+  { id: 'st-ams-06', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Pablo Sanabria', carModel: 'Stock Car V8', carNumber: 39, points: 61, wins: 0, podiums: 1, fastestLaps: 0, racesStarted: 5 },
+  { id: 'st-ams-07', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Ariel Bustamante', carModel: 'Marcas Touring', carNumber: 48, points: 54, wins: 0, podiums: 1, fastestLaps: 0, racesStarted: 4 },
+  { id: 'st-ams-08', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Hernán Duarte', carModel: 'Stock Car V8', carNumber: 61, points: 45, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 5 },
+  { id: 'st-ams-09', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Gabriel Paredes', carModel: 'Super V8', carNumber: 70, points: 38, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 4 },
+  { id: 'st-ams-10', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Claudio Peralta', carModel: 'Marcas Touring', carNumber: 84, points: 31, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 5 },
+  { id: 'st-ams-11', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Mauro Ferreyra', carModel: 'Stock Car V8', carNumber: 95, points: 24, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 4 },
+  { id: 'st-ams-12', championshipId: 'champ-ams-copa-2026', raceClass: 'Automobilista', pilotName: 'Oscar Molina', carModel: 'Super V8', carNumber: 103, points: 17, wins: 0, podiums: 0, fastestLaps: 0, racesStarted: 3 },
+];

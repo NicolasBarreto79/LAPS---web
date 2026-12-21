@@ -1,0 +1,827 @@
+'use client';
+
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
+import { z } from 'zod';
+import { Check, FileUp } from 'lucide-react';
+import { LapsCrest } from '@/components/branding/LapsCrest';
+import { WhatsAppBrandIcon } from '@/components/branding/SocialIcons';
+import { useLapsStore } from '@/components/providers/StoreProvider';
+import { PageTransition } from '@/components/motion/PageTransition';
+import { LEAGUE_CONFIG } from '@/config/league';
+import { submitRegistration, type TemplateDeliveryResult } from '@/lib/repository';
+import { buildWhatsAppReceiptUrl, cn, formatArs, formatDateAr } from '@/lib/utils';
+import type { RaceClass, Registration, Simulator, SkinChoice } from '@/types/laps';
+
+const driverSchema = z.object({
+  pilotName: z.string().trim().min(3, 'Ingresá tu nombre y apellido completo.'),
+  email: z.string().trim().email('Ingresá un email válido.'),
+  whatsapp: z.string().trim().min(8, 'Ingresá un número de WhatsApp válido.'),
+  championshipId: z.string().min(1, 'No hay un campeonato habilitado para esta selección.'),
+  carNumberRaw: z
+    .string()
+    .trim()
+    .refine(
+      (val) => {
+        if (!val) return true;
+        const n = Number(val);
+        return Number.isInteger(n) && n >= 1 && n <= 999;
+      },
+      'El número de auto es opcional; si lo ingresás debe estar entre 1 y 999.'
+    ),
+});
+
+const FIELD_CLASS =
+  'w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+
+export function InscripcionClient() {
+  const { data, refresh } = useLapsStore();
+  const searchParams = useSearchParams();
+  const preselectedId = searchParams.get('championship') ?? '';
+
+  // SOLO campeonatos habilitados desde Admin y no finalizados
+  const openChampionships = useMemo(
+    () =>
+      data.championships.filter(
+        (c) => c.registrationOpen === true && c.status !== 'finished'
+      ),
+    [data.championships]
+  );
+
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [simulator, setSimulator] = useState<Simulator>('rFactor');
+  const [rfactorClass, setRfactorClass] = useState<'C1' | 'C2'>('C2');
+  const [championshipId, setChampionshipId] = useState('');
+  const [pilotName, setPilotName] = useState('');
+  const [email, setEmail] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [carNumber, setCarNumber] = useState('');
+  const [skinChoice, setSkinChoice] = useState<SkinChoice>('league_extra');
+  const [transferReference, setTransferReference] = useState('');
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [formError, setFormError] = useState('');
+  const [submitWarning, setSubmitWarning] = useState('');
+  const [templateResult, setTemplateResult] = useState<TemplateDeliveryResult | undefined>();
+  const [submitting, setSubmitting] = useState(false);
+  const [copiedField, setCopiedField] = useState<'alias' | 'cbu' | 'code' | null>(null);
+  const [confirmed, setConfirmed] = useState<Registration | null>(null);
+
+  const activeRaceClass: RaceClass =
+    simulator === 'Automobilista' ? 'Automobilista' : rfactorClass;
+
+  const matchingChampionships = useMemo(
+    () =>
+      openChampionships.filter(
+        (c) => c.simulator === simulator && c.raceClass === activeRaceClass
+      ),
+    [openChampionships, simulator, activeRaceClass]
+  );
+
+  // Respetar ?championship= si está habilitado
+  useEffect(() => {
+    if (!preselectedId) return;
+    const match = openChampionships.find((c) => c.id === preselectedId);
+    if (!match) return;
+    setSimulator(match.simulator);
+    if (match.simulator === 'rFactor' && (match.raceClass === 'C1' || match.raceClass === 'C2')) {
+      setRfactorClass(match.raceClass);
+    }
+    setChampionshipId(match.id);
+  }, [preselectedId, openChampionships]);
+
+  // Mantener championshipId sincronizado con la plataforma/clase elegida
+  useEffect(() => {
+    if (matchingChampionships.length === 0) {
+      setChampionshipId('');
+      return;
+    }
+    const stillValid = matchingChampionships.some((c) => c.id === championshipId);
+    if (!stillValid) {
+      setChampionshipId(matchingChampionships[0].id);
+    }
+  }, [matchingChampionships, championshipId]);
+
+  const selectedChamp = useMemo(
+    () =>
+      matchingChampionships.find((c) => c.id === championshipId) ??
+      matchingChampionships[0] ??
+      null,
+    [matchingChampionships, championshipId]
+  );
+
+  const handleCopy = async (text: string, field: 'alias' | 'cbu' | 'code') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      window.setTimeout(() => setCopiedField(null), 1800);
+    } catch {
+      setCopiedField(null);
+    }
+  };
+
+  const goToPaymentStep = () => {
+    setFormError('');
+    const parsed = driverSchema.safeParse({
+      pilotName,
+      email,
+      whatsapp,
+      championshipId: selectedChamp?.id ?? '',
+      carNumberRaw: carNumber,
+    });
+
+    if (!parsed.success) {
+      setFormError(parsed.error.issues[0]?.message || 'Revisá los datos del piloto.');
+      return;
+    }
+
+    setStep(2);
+  };
+
+  const handleConfirm = async (event: FormEvent) => {
+    event.preventDefault();
+    setFormError('');
+    setSubmitWarning('');
+
+    if (!selectedChamp) {
+      setFormError('No hay campeonato habilitado seleccionado.');
+      return;
+    }
+
+    if (!receiptFile && transferReference.trim().length < 4) {
+      setFormError(
+        'Adjuntá el comprobante de transferencia o ingresá el número de referencia bancaria (mín. 4 caracteres).'
+      );
+      return;
+    }
+
+    const parsedNumber = carNumber.trim() ? Number(carNumber.trim()) : null;
+
+    setSubmitting(true);
+    try {
+      const result = await submitRegistration(
+        {
+          championshipId: selectedChamp.id,
+          championshipName: selectedChamp.name,
+          pilotName,
+          email,
+          whatsapp,
+          simulator,
+          raceClass: activeRaceClass,
+          carNumber: parsedNumber,
+          skinChoice,
+          amountArs: selectedChamp.entryFeeArs,
+          transferReference,
+          receiptFile,
+        },
+        selectedChamp.seasonCode
+      );
+      if (result.warning) setSubmitWarning(result.warning);
+      setTemplateResult(result.templateDelivery);
+      setConfirmed(result.registration);
+      await refresh();
+      setStep(3);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const bankAlias = data.siteContent.bankAlias || LEAGUE_CONFIG.bankTransfer.alias;
+  const bankCbu = data.siteContent.bankCbu || LEAGUE_CONFIG.bankTransfer.cbu;
+  const bankHolder = data.siteContent.bankHolder || LEAGUE_CONFIG.bankTransfer.holder;
+  const bankName = data.siteContent.bankName || LEAGUE_CONFIG.bankTransfer.bankName;
+
+  const platformTemplateUrl = confirmed
+    ? confirmed.simulator === 'Automobilista'
+      ? templateResult?.templateUrl || data.siteContent.skinTemplatesAmsUrl
+      : templateResult?.templateUrl || data.siteContent.skinTemplatesRfactorUrl
+    : '';
+
+  return (
+    <PageTransition className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-neon">
+          Inscripción Individual
+        </p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-txt-primary sm:text-4xl">
+          Inscripción y Transferencia
+        </h1>
+        <p className="mt-2 text-sm text-txt-secondary sm:text-base">
+          Completá tus datos de piloto y realizá el pago mediante{' '}
+          <strong className="font-semibold text-txt-primary">Transferencia Bancaria</strong>{' '}
+          (único medio de pago habilitado).
+        </p>
+      </div>
+
+      {/* Stepper */}
+      <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-3">
+        {[
+          { n: 1, title: 'Datos del piloto' },
+          { n: 2, title: 'Transferencia Bancaria' },
+          { n: 3, title: 'Comprobante digital' },
+        ].map((item) => {
+          const active = step === item.n;
+          const done = step > item.n;
+          return (
+            <div
+              key={item.n}
+              className={cn(
+                'flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-2.5 text-center text-[11px] leading-tight sm:flex-row sm:gap-2.5 sm:px-3.5 sm:py-3 sm:text-left sm:text-sm',
+                active
+                  ? 'border-[#1d4ed8]/25 bg-[#1d4ed8]/10 text-[#0c2348]'
+                  : done
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border-slate-200 bg-white text-slate-500'
+              )}
+            >
+              <span
+                className={cn(
+                  'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                  active
+                    ? 'bg-[#1d4ed8] text-white'
+                    : done
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200 text-slate-600'
+                )}
+              >
+                {done ? <Check className="h-3.5 w-3.5" /> : item.n}
+              </span>
+              <span className="font-medium sm:truncate">{item.title}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <AnimatePresence mode="wait">
+        {/* PASO 1 */}
+        {step === 1 && (
+          <motion.div
+            key="step-1"
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -18 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="surface-panel mt-6 rounded-2xl p-4 sm:rounded-3xl sm:p-8"
+          >
+            <h2 className="text-xl font-bold text-txt-primary sm:text-2xl">1. Datos del Piloto</h2>
+            <p className="mt-1 text-xs text-txt-secondary">
+              Todas las inscripciones son individuales. Elegí tu plataforma, clase y tipo de skin.
+            </p>
+
+            <div className="mt-6 space-y-5">
+              {/* Plataforma */}
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                  Plataforma
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(
+                    [
+                      { value: 'rFactor', label: 'rFactor', desc: 'Clase 1 / Clase 2' },
+                      { value: 'Automobilista', label: 'Automobilista (AMS)', desc: 'Copa AMS' },
+                    ] as const
+                  ).map((opt) => {
+                    const active = simulator === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setSimulator(opt.value)}
+                        className={cn(
+                          'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
+                          active
+                            ? 'border-[#1d4ed8] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
+                            : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                        )}
+                      >
+                        <span className="text-sm font-extrabold">{opt.label}</span>
+                        <span
+                          className={cn(
+                            'text-[11px]',
+                            active ? 'text-white/80' : 'text-slate-500'
+                          )}
+                        >
+                          {opt.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Clase (solo si elige rFactor) */}
+              {simulator === 'rFactor' && (
+                <div>
+                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                    Clase de rFactor
+                  </label>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {(
+                      [
+                        { value: 'C1', label: 'Clase 1 (C1)', desc: 'Lunes 22:00 hs' },
+                        { value: 'C2', label: 'Clase 2 (C2)', desc: 'Martes 22:00 hs' },
+                      ] as const
+                    ).map((cls) => {
+                      const active = rfactorClass === cls.value;
+                      return (
+                        <button
+                          key={cls.value}
+                          type="button"
+                          onClick={() => setRfactorClass(cls.value)}
+                          className={cn(
+                            'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
+                            active
+                              ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white shadow-sm'
+                              : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                          )}
+                        >
+                          <span className="text-sm font-extrabold">{cls.label}</span>
+                          <span
+                            className={cn(
+                              'text-[11px]',
+                              active ? 'text-white/80' : 'text-slate-500'
+                            )}
+                          >
+                            {cls.desc}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Campeonato habilitado */}
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                  Campeonato habilitado
+                </label>
+                {matchingChampionships.length === 0 ? (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+                    No hay campeonatos habilitados para inscripción en{' '}
+                    {simulator === 'rFactor' ? `rFactor (${rfactorClass})` : 'AMS'} actualmente.
+                  </div>
+                ) : matchingChampionships.length === 1 ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1d4ed8]/25 bg-sky-50/70 px-4 py-3">
+                    <div>
+                      <p className="text-sm font-bold text-[#0c2348]">
+                        {matchingChampionships[0].seasonCode} — {matchingChampionships[0].name}
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        {matchingChampionships[0].simulator} · {matchingChampionships[0].raceClass} ·{' '}
+                        {matchingChampionships[0].raceDay}
+                      </p>
+                    </div>
+                    <span className="text-sm font-extrabold tabular-nums text-[#0c2348]">
+                      {formatArs(matchingChampionships[0].entryFeeArs)}
+                    </span>
+                  </div>
+                ) : (
+                  <select
+                    value={championshipId}
+                    onChange={(e) => setChampionshipId(e.target.value)}
+                    className={FIELD_CLASS}
+                  >
+                    {matchingChampionships.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.seasonCode} — {c.name} ({formatArs(c.entryFeeArs)})
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              {/* Datos personales */}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                    Nombre completo del piloto
+                  </label>
+                  <input
+                    type="text"
+                    value={pilotName}
+                    onChange={(e) => setPilotName(e.target.value)}
+                    placeholder="Ej. Lucas Martínez"
+                    className={FIELD_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="piloto@correo.com"
+                    className={FIELD_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                    WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    placeholder="+54 9 11 1234 5678"
+                    className={FIELD_CLASS}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                    Número de auto (opcional)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={999}
+                    value={carNumber}
+                    onChange={(e) => setCarNumber(e.target.value)}
+                    placeholder="Opcional (1–999)"
+                    className={cn(FIELD_CLASS, 'tabular-nums')}
+                  />
+                </div>
+              </div>
+
+              {/* Elección de Skin */}
+              <div>
+                <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                  ¿Qué skin vas a usar?
+                </label>
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setSkinChoice('league_extra')}
+                    className={cn(
+                      'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
+                      skinChoice === 'league_extra'
+                        ? 'border-[#1d4ed8] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
+                        : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                    )}
+                  >
+                    <span className="text-sm font-extrabold">Skin extra de la liga</span>
+                    <span
+                      className={cn(
+                        'mt-0.5 text-[11px]',
+                        skinChoice === 'league_extra' ? 'text-white/80' : 'text-slate-500'
+                      )}
+                    >
+                      Usás uno de los diseños ya incluidos en el mod.
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSkinChoice('custom_skin')}
+                    className={cn(
+                      'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
+                      skinChoice === 'custom_skin'
+                        ? 'border-[#1d4ed8] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
+                        : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                    )}
+                  >
+                    <span className="text-sm font-extrabold">Skin personalizado</span>
+                    <span
+                      className={cn(
+                        'mt-0.5 text-[11px]',
+                        skinChoice === 'custom_skin' ? 'text-white/80' : 'text-slate-500'
+                      )}
+                    >
+                      Te enviamos los templates al correo para pintar tu auto.
+                    </span>
+                  </button>
+                </div>
+
+                {skinChoice === 'custom_skin' && (
+                  <p className="mt-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-medium text-[#0c2348]">
+                    Al confirmar tu inscripción te enviaremos los templates de pintura a tu correo
+                    ({email.trim() || 'el email que ingreses arriba'}) para que realices el diseño.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {formError && (
+              <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                {formError}
+              </p>
+            )}
+
+            <div className="mt-7 flex flex-col items-stretch justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+              <div>
+                <span className="block text-xs text-slate-500">Arancel por transferencia</span>
+                <span className="text-2xl font-bold tabular-nums text-[#0c2348]">
+                  {selectedChamp ? formatArs(selectedChamp.entryFeeArs) : '—'}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={!selectedChamp}
+                onClick={goToPaymentStep}
+                className="btn-shimmer inline-flex w-full items-center justify-center rounded-2xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] px-6 py-3 text-sm font-bold text-white shadow-soft transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              >
+                <span>Continuar a Transferencia</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* PASO 2 */}
+        {step === 2 && selectedChamp && (
+          <motion.form
+            key="step-2"
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -18 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            onSubmit={handleConfirm}
+            className="surface-panel mt-6 rounded-2xl p-4 sm:rounded-3xl sm:p-8"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-txt-primary sm:text-2xl">
+                  2. Transferencia Bancaria
+                </h2>
+                <p className="mt-1 text-xs text-txt-secondary">
+                  Único método de pago habilitado. Realizá la transferencia por el monto exacto y
+                  cargá el comprobante.
+                </p>
+              </div>
+              <span className="inline-flex items-center rounded-xl border border-[#1d4ed8]/20 bg-[#1d4ed8]/10 px-3.5 py-1.5 text-xs font-semibold text-[#0c2348]">
+                Solo Transferencia
+              </span>
+            </div>
+
+            {/* Datos bancarios copiables */}
+            <div className="mt-6 space-y-4 rounded-3xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
+                <div>
+                  <span className="block text-xs text-slate-500">Monto exacto a transferir</span>
+                  <span className="text-2xl font-bold tabular-nums text-[#0c2348] sm:text-3xl">
+                    {formatArs(selectedChamp.entryFeeArs)}
+                  </span>
+                </div>
+                <div className="text-left sm:text-right">
+                  <span className="block text-xs text-slate-500">Banco / Titular</span>
+                  <span className="block text-sm font-semibold text-slate-900">
+                    {bankName}
+                  </span>
+                  <span className="text-xs text-slate-600">
+                    {bankHolder}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:gap-2">
+                  <div className="min-w-0 w-full sm:w-auto">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-500">
+                      Alias
+                    </span>
+                    <span className="block break-all text-xs font-bold text-slate-900 sm:text-sm">
+                      {bankAlias}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(bankAlias, 'alias')}
+                    className="inline-flex shrink-0 items-center rounded-xl bg-[#1d4ed8]/10 px-3 py-1.5 text-xs font-semibold text-[#1d4ed8] transition-colors hover:bg-[#1d4ed8] hover:text-white"
+                  >
+                    {copiedField === 'alias' ? 'Copiado' : 'Copiar'}
+                  </button>
+                </div>
+
+                <div className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:gap-2">
+                  <div className="min-w-0 w-full sm:w-auto">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-500">
+                      CBU
+                    </span>
+                    <span className="block break-all text-xs font-bold tabular-nums text-slate-900 sm:text-sm">
+                      {bankCbu}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(bankCbu, 'cbu')}
+                    className="inline-flex shrink-0 items-center rounded-xl bg-[#1d4ed8]/10 px-3 py-1.5 text-xs font-semibold text-[#1d4ed8] transition-colors hover:bg-[#1d4ed8] hover:text-white"
+                  >
+                    {copiedField === 'cbu' ? 'Copiado' : 'Copiar'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Subida de comprobante y referencia */}
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Subir comprobante (PNG, JPG, WEBP o PDF · máx. 5 MB)
+                </label>
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition-all hover:border-[#1d4ed8] hover:bg-sky-50/50">
+                  <FileUp className="h-6 w-6 text-[#1d4ed8]" />
+                  <span className="mt-2 text-xs font-medium text-slate-900">
+                    {receiptFile ? receiptFile.name : 'Seleccionar archivo del comprobante'}
+                  </span>
+                  <span className="mt-1 text-[11px] text-slate-500">
+                    Opcional si ingresás la referencia bancaria
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,application/pdf"
+                    className="sr-only"
+                    onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
+                  Referencia / Nº de operación bancaria
+                </label>
+                <input
+                  type="text"
+                  value={transferReference}
+                  onChange={(e) => setTransferReference(e.target.value)}
+                  placeholder="Ej. COELSA-984512004"
+                  className={cn(FIELD_CLASS, 'tabular-nums')}
+                />
+                <p className="mt-2 text-xs text-txt-muted">
+                  También podrás adjuntar la captura al enviar el mensaje prearmado por WhatsApp.
+                </p>
+              </div>
+            </div>
+
+            {formError && (
+              <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+                {formError}
+              </p>
+            )}
+
+            <div className="mt-7 flex flex-col-reverse items-stretch justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-100"
+              >
+                Volver
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-shimmer inline-flex items-center justify-center rounded-2xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] px-6 py-3 text-sm font-bold text-white shadow-soft transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+              >
+                <span>{submitting ? 'Generando comprobante...' : 'Confirmar Inscripción'}</span>
+              </button>
+            </div>
+          </motion.form>
+        )}
+
+        {/* PASO 3: Comprobante digital */}
+        {step === 3 && confirmed && (
+          <motion.div
+            key="step-3"
+            initial={{ opacity: 0, scale: 0.97, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="surface-panel mt-6 rounded-2xl p-4 sm:rounded-3xl sm:p-8"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
+              <div className="flex items-center gap-3.5">
+                <LapsCrest size="md" />
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                    Comprobante Digital Generado
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    Enviá este comprobante por WhatsApp para agilizar la validación.
+                  </p>
+                </div>
+              </div>
+
+              <span className="rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800">
+                Pendiente de revisión
+              </span>
+            </div>
+
+            <div className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+              <div className="min-w-0">
+                <span className="block text-[11px] uppercase tracking-widest text-slate-500">
+                  Código Único de Inscripción
+                </span>
+                <span className="block break-all text-lg font-bold tracking-wider tabular-nums text-[#0c2348] sm:text-2xl">
+                  {confirmed.receiptCode}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(confirmed.receiptCode, 'code')}
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#1d4ed8]/10 px-3.5 py-2 text-xs font-semibold text-[#1d4ed8] transition-colors hover:bg-[#1d4ed8] hover:text-white sm:w-auto"
+              >
+                {copiedField === 'code' ? 'Código copiado' : 'Copiar código'}
+              </button>
+            </div>
+
+            <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs text-slate-500">Piloto</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{confirmed.pilotName}</dd>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs text-slate-500">Campeonato</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {confirmed.championshipName}
+                </dd>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs text-slate-500">Plataforma / Clase</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
+                  {confirmed.simulator} · {confirmed.raceClass}
+                </dd>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs text-slate-500">Número de auto</dt>
+                <dd className="mt-0.5 font-semibold tabular-nums text-[#1d4ed8]">
+                  {confirmed.carNumber > 0 ? `#${confirmed.carNumber}` : 'Sin especificar'}
+                </dd>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs text-slate-500">Skin elegido</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {confirmed.skinChoice === 'custom_skin'
+                    ? 'Skin personalizado'
+                    : 'Skin extra de la liga'}
+                </dd>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs text-slate-500">Método y Monto</dt>
+                <dd className="mt-0.5 font-semibold tabular-nums text-[#0c2348]">
+                  Transferencia Bancaria · {formatArs(confirmed.amountArs)}
+                </dd>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
+                <dt className="text-xs text-slate-500">Fecha de emisión</dt>
+                <dd className="mt-0.5 text-xs tabular-nums text-slate-900">
+                  {formatDateAr(confirmed.createdAt, true)} hs
+                </dd>
+              </div>
+            </dl>
+
+            {/* Aviso de templates para Skin personalizado */}
+            {confirmed.skinChoice === 'custom_skin' && (
+              <div className="mt-5 space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-xs text-[#0c2348]">
+                <p className="font-bold">Templates de pintura — Skin personalizado</p>
+                <p className="text-slate-700">
+                  {templateResult?.sent
+                    ? `Enviamos los templates de pintura a ${confirmed.email}.`
+                    : templateResult?.message ||
+                      `Tu solicitud de templates quedó registrada para ${confirmed.email}.`}
+                </p>
+                {platformTemplateUrl && (
+                  <a
+                    href={platformTemplateUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center rounded-xl bg-[#0c2348] px-4 py-2 text-xs font-bold text-white hover:brightness-110"
+                  >
+                    Descargar templates de pintura
+                  </a>
+                )}
+              </div>
+            )}
+
+            {submitWarning && (
+              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+                {submitWarning}
+              </p>
+            )}
+
+            <div className="mt-7 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+              <a
+                href={buildWhatsAppReceiptUrl(confirmed)}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-shimmer inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#25D366] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#1ebe5d] sm:w-auto sm:flex-1"
+              >
+                <WhatsAppBrandIcon inverted className="h-5 w-5" />
+                <span>Enviar comprobante por WhatsApp</span>
+              </a>
+              <Link
+                href="/campeonatos"
+                className="inline-flex w-full items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-100 sm:w-auto"
+              >
+                Volver a Campeonatos
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </PageTransition>
+  );
+}

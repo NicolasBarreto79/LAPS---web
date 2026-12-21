@@ -1,0 +1,126 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LapsCrest } from '@/components/branding/LapsCrest';
+import { getLiveLeagueSchedule, type LiveLeagueScheduleState } from '@/lib/utils';
+
+function CountdownPill({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5 sm:gap-2">
+      <div className="relative flex h-12 w-full items-center justify-center overflow-hidden rounded-xl bg-[#0c2348] bg-gradient-to-b from-[#1d4ed8] to-[#0c2348] shadow-sm sm:h-16 sm:rounded-2xl">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={value}
+            initial={{ y: 14, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -14, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="text-xl font-extrabold tracking-tight tabular-nums text-white sm:text-3xl"
+          >
+            {value}
+          </motion.span>
+        </AnimatePresence>
+      </div>
+      <span className="text-[11px] font-semibold text-slate-700 sm:text-xs">{label}</span>
+    </div>
+  );
+}
+
+export function NextRaceCountdown() {
+  const [state, setState] = useState<LiveLeagueScheduleState | null>(null);
+
+  useEffect(() => {
+    setState(getLiveLeagueSchedule());
+    const timer = window.setInterval(() => {
+      setState(getLiveLeagueSchedule());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const dayBox = state ? state.dateParts.day : '--';
+  const monthBox = state ? state.dateParts.month : '--';
+  const yearBox = state ? state.dateParts.year2 : '--';
+
+  const pills = [
+    { label: 'Días', value: state ? String(state.remaining.days).padStart(2, '0') : '--' },
+    { label: 'Hs', value: state ? String(state.remaining.hours).padStart(2, '0') : '--' },
+    { label: 'Min', value: state ? String(state.remaining.minutes).padStart(2, '0') : '--' },
+    { label: 'Seg', value: state ? String(state.remaining.seconds).padStart(2, '0') : '--' },
+  ];
+
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white bg-gradient-to-br from-white via-slate-50 to-sky-50/60 p-5 shadow-[0_14px_36px_-16px_rgba(15,23,42,0.12)] sm:rounded-3xl sm:p-8"
+    >
+      {/* Textura y destellos radiales suaves */}
+      <div
+        aria-hidden="true"
+        className="telemetry-grid pointer-events-none absolute inset-0 opacity-45"
+        style={{
+          maskImage: 'radial-gradient(ellipse 85% 80% at 20% 20%, black 10%, transparent 78%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 85% 80% at 20% 20%, black 10%, transparent 78%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#0099cc]/10 blur-[85px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-16 -left-14 h-48 w-48 rounded-full bg-[#1d4ed8]/10 blur-[85px]"
+      />
+
+      {/* Franja superior estilo motorsport: Logo + LA PROXIMA: [DD][MM][AA] */}
+      <div className="relative z-10 flex items-center gap-3">
+        <LapsCrest size="sm" className="hidden sm:inline-flex" />
+
+        <div className="flex flex-1 items-center justify-between gap-2 -skew-x-6 rounded-xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#0099cc] px-3 py-1.5 shadow-sm sm:px-3.5 sm:py-2">
+          <div className="skew-x-6 flex items-center gap-1.5 sm:gap-2">
+            {state?.isLive && (
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white shadow-sm animate-pulse" />
+            )}
+            <span className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wide text-white sm:text-base">
+              {state?.isLive ? 'EN VIVO:' : 'LA PRÓXIMA:'}
+            </span>
+          </div>
+
+          <div className="skew-x-6 flex items-center gap-1">
+            {[dayBox, monthBox, yearBox].map((part, idx) => (
+              <span
+                key={idx}
+                className="inline-flex h-8 min-w-[1.85rem] items-center justify-center rounded-md bg-white px-1 text-base font-extrabold tabular-nums text-[#0c2348] shadow-sm sm:h-9 sm:min-w-[2.1rem] sm:px-1.5 sm:text-lg"
+              >
+                {part}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 4 Pildoras de cuenta regresiva */}
+      <div className="relative z-10 mt-5 grid grid-cols-4 gap-2 sm:mt-6 sm:gap-3.5">
+        {pills.map((pill) => (
+          <CountdownPill key={pill.label} value={pill.value} label={pill.label} />
+        ))}
+      </div>
+
+      {/* Pie dinamico con dia, hora y categoria */}
+      <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/70 bg-slate-100 px-3.5 py-2.5 text-[11px] font-medium text-slate-800 sm:mt-5 sm:px-4 sm:text-xs">
+        <span>
+          {state
+            ? state.isLive
+              ? `${state.classLabel} · ${state.simulator} en pista`
+              : `${state.dayName} · ${state.classLabel} (${state.simulator})`
+            : 'Cargando cronograma...'}
+        </span>
+        <span className="font-bold tabular-nums text-[#0c2348]">
+          {state?.isLive ? 'Termina 00:00 hs' : '22:00 a 00:00 hs'}
+        </span>
+      </div>
+    </motion.div>
+  );
+}

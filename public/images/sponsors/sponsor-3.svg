@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" width="320" height="120">
+  <polygon points="16,86 34,34 68,34 50,86" fill="#0c2348"/>
+  <polygon points="36,86 48,50 62,50 50,86" fill="#00b8e6"/>
+  <text x="80" y="64" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#0c2348" letter-spacing="0.8">PADDOCK ARG</text>
+  <text x="80" y="84" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748b" letter-spacing="2.2">MOTORSPORT</text>
+</svg>
