@@ -11,11 +11,13 @@ import { AdminRegistrationsManager } from '@/components/admin/AdminRegistrations
 import { AdminSectionAccordion } from '@/components/admin/AdminSectionAccordion';
 import { AdminSessionsManager } from '@/components/admin/AdminSessionsManager';
 import { AdminSiteContentManager } from '@/components/admin/AdminSiteContentManager';
+import { AdminUpcomingSeasonsManager } from '@/components/admin/AdminUpcomingSeasonsManager';
 
 type SectionKey =
   | 'sessions'
   | 'championships'
   | 'banners'
+  | 'upcomingSeasons'
   | 'siteContent'
   | 'transfers'
   | 'history';
@@ -31,6 +33,7 @@ export function AdminDashboardClient() {
     sessions: false,
     championships: false,
     banners: false,
+    upcomingSeasons: false,
     siteContent: false,
     transfers: false,
     history: false,
@@ -47,6 +50,7 @@ export function AdminDashboardClient() {
       sessions: false,
       championships: false,
       banners: false,
+      upcomingSeasons: false,
       siteContent: false,
       transfers: false,
       history: false,
@@ -80,6 +84,11 @@ export function AdminDashboardClient() {
   const openRegCount = useMemo(
     () => data.championships.filter((c) => c.registrationOpen === true && c.status !== 'finished').length,
     [data.championships]
+  );
+
+  const publishedUpcomingCount = useMemo(
+    () => (data.upcomingSeasons ?? []).filter((c) => c.isPublished).length,
+    [data.upcomingSeasons]
   );
 
   return (
@@ -177,6 +186,17 @@ export function AdminDashboardClient() {
           onToggle={() => toggleSection('banners')}
         >
           <AdminHomeBannersManager onFlash={flash} />
+        </AdminSectionAccordion>
+
+        <AdminSectionAccordion
+          title="Próximos Campeonatos (Inicio)"
+          subtitle="Editá las tarjetas 'INSCRIBITE A LA NUEVA TEMPORADA' con foto del auto/mod, horario y calendario por fecha."
+          badge={`${publishedUpcomingCount} publicados`}
+          badgeTone={publishedUpcomingCount > 0 ? 'emerald' : 'slate'}
+          open={openSections.upcomingSeasons}
+          onToggle={() => toggleSection('upcomingSeasons')}
+        >
+          <AdminUpcomingSeasonsManager onFlash={flash} />
         </AdminSectionAccordion>
 
         <AdminSectionAccordion

@@ -44,6 +44,7 @@ import type {
   SiteContentSettings,
   SponsorItem,
   SubLeague,
+  UpcomingSeasonCard,
 } from '@/types/laps';
 
 const STORAGE_KEY = 'laps_store_v1';
@@ -298,6 +299,7 @@ export function getSeedSnapshot(): LapsStoreSnapshot {
     resultSeasons: deriveResultSeasons(resultRounds),
     homeBanners: structuredClone(LEAGUE_CONFIG.homeBanners),
     sponsors: structuredClone(LEAGUE_CONFIG.sponsors),
+    upcomingSeasons: structuredClone(LEAGUE_CONFIG.upcomingSeasons),
     siteContent: { ...DEFAULT_SITE_CONTENT },
   };
 }
@@ -498,6 +500,9 @@ export function hydrateStoreSnapshot(parsed: Partial<LapsStoreSnapshot>): LapsSt
     resultSeasons: resolvedResultSeasons,
     homeBanners: resolvedHomeBanners,
     sponsors: resolvedSponsors,
+    upcomingSeasons: Array.isArray(parsed.upcomingSeasons)
+      ? parsed.upcomingSeasons
+      : structuredClone(LEAGUE_CONFIG.upcomingSeasons),
     siteContent: resolvedSiteContent,
   };
 }
@@ -786,6 +791,7 @@ export async function fetchStoreData(): Promise<LapsStoreSnapshot> {
       resultSeasons: localState.resultSeasons,
       homeBanners: localState.homeBanners,
       sponsors: localState.sponsors,
+      upcomingSeasons: localState.upcomingSeasons,
       siteContent: localState.siteContent,
     };
   } catch {
@@ -2302,6 +2308,35 @@ export function saveSponsors(sponsors: SponsorItem[]): { saved: boolean } {
       href: item.href?.trim() || undefined,
     }))
     .filter((item) => Boolean(item.imageUrl));
+  return { saved: saveLocalStore(store) };
+}
+
+export function saveUpcomingSeasons(items: UpcomingSeasonCard[]): { saved: boolean } {
+  const store = loadLocalStore();
+  store.upcomingSeasons = items.map((item, idx) => ({
+    id: item.id?.trim() || `upcoming-${Date.now()}-${idx}`,
+    title: item.title?.trim() || `Nuevo campeonato ${idx + 1}`,
+    seasonCode: (item.seasonCode?.trim() || LEAGUE_CONFIG.currentSeason).toUpperCase(),
+    simulator: item.simulator,
+    raceClass: item.simulator === 'Automobilista' ? 'Automobilista' : item.raceClass === 'Automobilista' ? 'C1' : item.raceClass,
+    modName: item.modName?.trim() || '',
+    imageUrl: (item.imageUrl || '').trim(),
+    scheduleText: item.scheduleText?.trim() || 'Horario a confirmar',
+    startDateLabel: item.startDateLabel?.trim() || 'Próximamente',
+    description: item.description?.trim() || undefined,
+    ctaLabel: item.ctaLabel?.trim() || 'INSCRIBITE A LA NUEVA TEMPORADA',
+    ctaHref: item.ctaHref?.trim() || '/inscripcion',
+    rounds: [...(item.rounds ?? [])]
+      .filter((r) => Boolean(r.circuit?.trim()) || Boolean(r.dateLabel?.trim()))
+      .map((r, rIdx) => ({
+        roundNumber: Number(r.roundNumber) > 0 ? Math.round(Number(r.roundNumber)) : rIdx + 1,
+        dateLabel: r.dateLabel?.trim() || 'A confirmar',
+        circuit: r.circuit?.trim() || 'Circuito a confirmar',
+        notes: r.notes?.trim() || undefined,
+      }))
+      .sort((a, b) => a.roundNumber - b.roundNumber),
+    isPublished: Boolean(item.isPublished),
+  }));
   return { saved: saveLocalStore(store) };
 }
 

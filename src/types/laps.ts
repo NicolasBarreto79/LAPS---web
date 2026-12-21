@@ -283,6 +283,30 @@ export interface SponsorItem {
   href?: string;
 }
 
+export interface UpcomingSeasonRound {
+  roundNumber: number;
+  dateLabel: string;
+  circuit: string;
+  notes?: string;
+}
+
+export interface UpcomingSeasonCard {
+  id: string;
+  title: string;
+  seasonCode: string;
+  simulator: Simulator;
+  raceClass: RaceClass;
+  modName: string;
+  imageUrl: string;
+  scheduleText: string;
+  startDateLabel: string;
+  description?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  rounds: UpcomingSeasonRound[];
+  isPublished: boolean;
+}
+
 export interface SiteContentSettings {
   currentSeason: string;
   tickerSeasonText: string;
@@ -329,5 +353,6 @@ export interface LapsStoreSnapshot {
   resultSeasons: string[];
   homeBanners: HomeBannerSlide[];
   sponsors: SponsorItem[];
+  upcomingSeasons: UpcomingSeasonCard[];
   siteContent: SiteContentSettings;
 }

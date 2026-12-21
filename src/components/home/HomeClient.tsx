@@ -12,6 +12,7 @@ import { FeaturedYouTubeBanner } from '@/components/home/FeaturedYouTubeBanner';
 import { HomeChampionshipsSnapshot } from '@/components/home/HomeChampionshipsSnapshot';
 import { SponsorsCarousel } from '@/components/home/SponsorsCarousel';
 import { NextRaceCountdown } from '@/components/home/NextRaceCountdown';
+import { UpcomingSeasonsSection } from '@/components/home/UpcomingSeasonsSection';
 import { LEAGUE_CONFIG } from '@/config/league';
 import { buildWhatsAppDirectUrl } from '@/lib/utils';
 
@@ -178,8 +179,17 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* BANDA 3: YOUTUBE */}
+      {/* BANDA 3: PROXIMOS CAMPEONATOS — INSCRIBITE A LA NUEVA TEMPORADA */}
       <section className="relative z-10 bg-white py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <FadeIn>
+            <UpcomingSeasonsSection />
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* BANDA 4: YOUTUBE */}
+      <section className="relative z-10 border-y border-slate-200/80 bg-slate-50/75 py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
             <div className="border-l-4 border-[#1d4ed8] pl-3.5">
@@ -222,8 +232,8 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* BANDA 4: CAMPEONATOS ACTUALIZADOS (CARRUSEL EN MOVIL, 3 COLUMNAS EN DESKTOP) */}
-      <section className="relative z-10 border-y border-slate-200/80 bg-slate-50/75 py-12 sm:py-16 lg:py-20">
+      {/* BANDA 5: CAMPEONATOS ACTUALIZADOS (CARRUSEL EN MOVIL, 3 COLUMNAS EN DESKTOP) */}
+      <section className="relative z-10 bg-white py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <FadeIn delay={0.05}>
             <HomeChampionshipsSnapshot />
@@ -231,8 +241,8 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* BANDA 5: TIEMPOS EN VIVO */}
-      <section className="relative z-10 bg-white py-12 sm:py-16 lg:py-20">
+      {/* BANDA 6: TIEMPOS EN VIVO */}
+      <section className="relative z-10 border-y border-slate-200/80 bg-slate-50/75 py-12 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 border-l-4 border-[#1d4ed8] pl-3.5 sm:mb-8">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#1d4ed8] sm:text-xs">
@@ -295,7 +305,7 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* BANDA 6: CARRUSEL DE SPONSORS (ANCHO COMPLETO DE LA WEB) */}
+      {/* BANDA 7: CARRUSEL DE SPONSORS (ANCHO COMPLETO DE LA WEB) */}
       <SponsorsCarousel />
     </PageTransition>
   );

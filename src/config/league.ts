@@ -10,6 +10,7 @@ import type {
   SessionType,
   SiteContentSettings,
   SponsorItem,
+  UpcomingSeasonCard,
 } from '@/types/laps';
 
 export const LEAGUE_CONFIG = {
@@ -101,6 +102,74 @@ export const LEAGUE_CONFIG = {
       imageUrl: '/images/sponsors/sponsor-6.svg',
     },
   ] as SponsorItem[],
+  upcomingSeasons: [
+    {
+      id: 'upcoming-t58-c1',
+      title: 'Clase 1 · Apertura 2027',
+      seasonCode: 'T58',
+      simulator: 'rFactor',
+      raceClass: 'C1',
+      modName: 'Turismo Promocional C1 (Mod oficial L.A.P.S.)',
+      imageUrl: '/images/winners/winner-1-nicolas-barreto.jpeg',
+      scheduleText: 'Lunes · 22:00 a 00:00 hs (ARG)',
+      startDateLabel: '18 de enero de 2027',
+      description:
+        'Nueva temporada de la división mayor con fechas especiales y sistema de lastres por campeonato.',
+      ctaLabel: 'INSCRIBITE A LA NUEVA TEMPORADA',
+      ctaHref: '/inscripcion',
+      rounds: [
+        { roundNumber: 1, dateLabel: '18/01/2027', circuit: 'Autódromo Ciudad de Paraná' },
+        { roundNumber: 2, dateLabel: '25/01/2027', circuit: 'Autódromo Roberto Mouras (La Plata)' },
+        { roundNumber: 3, dateLabel: '01/02/2027', circuit: 'Autódromo Oscar y Juan Gálvez (Cto. 8)' },
+        { roundNumber: 4, dateLabel: '08/02/2027', circuit: 'Autódromo Ciudad de Concordia', notes: 'Fecha coronación' },
+      ],
+      isPublished: true,
+    },
+    {
+      id: 'upcoming-t58-c2',
+      title: 'Clase 2 · Apertura 2027',
+      seasonCode: 'T58',
+      simulator: 'rFactor',
+      raceClass: 'C2',
+      modName: 'Turismo Promocional C2 (Mod oficial L.A.P.S.)',
+      imageUrl: '/images/winners/winner-2-sergio-ramos.jpeg',
+      scheduleText: 'Martes · 22:00 a 00:00 hs (ARG)',
+      startDateLabel: '19 de enero de 2027',
+      description:
+        'La categoría más histórica de L.A.P.S. con divisiones ROC League y Silver League en pista.',
+      ctaLabel: 'INSCRIBITE A LA NUEVA TEMPORADA',
+      ctaHref: '/inscripcion',
+      rounds: [
+        { roundNumber: 1, dateLabel: '19/01/2027', circuit: 'Autódromo Juan María Traverso (San Nicolás)' },
+        { roundNumber: 2, dateLabel: '26/01/2027', circuit: 'Autódromo Oscar y Juan Gálvez (Cto. 8)' },
+        { roundNumber: 3, dateLabel: '02/02/2027', circuit: 'Autódromo Concepción del Uruguay' },
+        { roundNumber: 4, dateLabel: '09/02/2027', circuit: 'Autódromo Ciudad de Paraná', notes: 'Fecha coronación' },
+      ],
+      isPublished: true,
+    },
+    {
+      id: 'upcoming-ams-2027',
+      title: 'Copa Automobilista 2027',
+      seasonCode: 'AMS27',
+      simulator: 'Automobilista',
+      raceClass: 'Automobilista',
+      modName: 'Stock Car V8 (Build oficial de liga)',
+      imageUrl: '/images/winners/winner-3-gustavo-olmedo.jpeg',
+      scheduleText: 'Jueves · 22:00 a 00:00 hs (ARG)',
+      startDateLabel: '4 de febrero de 2027',
+      description:
+        'Carreras largas con estrategia de compuestos y parada obligatoria en trazados sudamericanos.',
+      ctaLabel: 'INSCRIBITE A LA NUEVA TEMPORADA',
+      ctaHref: '/inscripcion',
+      rounds: [
+        { roundNumber: 1, dateLabel: '04/02/2027', circuit: 'Termas de Río Hondo' },
+        { roundNumber: 2, dateLabel: '11/02/2027', circuit: 'Interlagos (São Paulo)' },
+        { roundNumber: 3, dateLabel: '18/02/2027', circuit: 'Autódromo El Villicum (San Juan)' },
+        { roundNumber: 4, dateLabel: '25/02/2027', circuit: 'Curitiba (Brasil)', notes: 'Puntaje doble' },
+      ],
+      isPublished: true,
+    },
+  ] as UpcomingSeasonCard[],
   liveTimingUrl:
     process.env.NEXT_PUBLIC_LAPS_LIVE_TIMING_URL || 'http://38.180.185.183:33999/tracks',
   regulations: {
