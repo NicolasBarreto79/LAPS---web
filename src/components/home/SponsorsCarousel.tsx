@@ -32,7 +32,7 @@ function SponsorGroup({
     >
       {items.map((sponsor) => {
         const card = (
-          <div className="flex h-16 w-36 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition-transform duration-200 hover:-translate-y-0.5 sm:h-20 sm:w-44">
+          <div className="flex h-16 w-36 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/95 px-3 py-2 shadow-sm transition-transform duration-200 hover:-translate-y-0.5 sm:h-20 sm:w-44">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={sponsor.imageUrl}
@@ -81,13 +81,13 @@ export function SponsorsCarousel() {
   return (
     <section
       aria-label="Sponsors de la liga"
-      className="relative z-10 w-full border-t border-slate-200/80 bg-slate-50/90 pt-10 pb-2 sm:pt-14"
+      className="relative z-10 w-full border-t border-white/[0.08] bg-[#090c12] pt-10 pb-10 sm:pt-14 sm:pb-14"
     >
       <div className="mx-auto max-w-7xl px-4 pb-5 text-center sm:px-6 lg:px-8">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#1d4ed8] sm:text-xs">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8] sm:text-xs">
           Acompañan a L.A.P.S.
         </p>
-        <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+        <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-2xl">
           Sponsors de la liga
         </h2>
       </div>
@@ -96,15 +96,15 @@ export function SponsorsCarousel() {
       <div
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="relative w-full overflow-hidden border-y border-slate-200 bg-slate-50 py-5 sm:py-6"
+        className="relative w-full overflow-hidden border-y border-white/[0.08] bg-[#0d111a] py-5 sm:py-6"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-slate-50 via-slate-50/85 to-transparent sm:w-16 md:w-24"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#0d111a] via-[#0d111a]/85 to-transparent sm:w-16 md:w-24"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-slate-50 via-slate-50/85 to-transparent sm:w-16 md:w-24"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#0d111a] via-[#0d111a]/85 to-transparent sm:w-16 md:w-24"
         />
 
         <div

@@ -254,8 +254,8 @@ export function ResultadosClient() {
     );
 
   return (
-    <PageTransition className="min-h-[calc(100vh-72px)] w-full bg-white text-slate-900 sm:min-h-[calc(100vh-84px)]">
-      {/* Cabecera clara: Logo grande de L.A.P.S. a la izquierda + Selectores al costado */}
+    <PageTransition className="min-h-[calc(100vh-72px)] w-full bg-[#090c12] text-[#F2F2F2] sm:min-h-[calc(100vh-84px)]">
+      {/* Cabecera oscura: Logo grande de L.A.P.S. a la izquierda + Selectores al costado */}
       <header className="mx-auto max-w-6xl px-4 pb-5 pt-5 sm:px-6 sm:pb-8 sm:pt-10 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-5 lg:flex-row lg:items-center lg:gap-6">
           <div className="flex items-center justify-center lg:justify-start">
@@ -273,7 +273,7 @@ export function ResultadosClient() {
             <div
               role="tablist"
               aria-label="Seleccionar tipo de campeonato"
-              className="grid w-full grid-cols-2 items-center gap-1.5 rounded-2xl border border-slate-200 bg-slate-100/90 p-1.5 shadow-sm sm:inline-flex sm:w-auto"
+              className="grid w-full grid-cols-2 items-center gap-1.5 rounded-2xl border border-white/10 bg-[#111622] p-1.5 shadow-sm sm:inline-flex sm:w-auto"
             >
               {RESULT_TABS.map((tab) => {
                 const isActive = tab.value === selectedCategory;
@@ -284,10 +284,10 @@ export function ResultadosClient() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => handleCategoryChange(tab.value)}
-                    className={`relative rounded-xl px-3 py-2 text-center text-xs font-bold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/60 sm:px-5 sm:text-sm ${
+                    className={`relative rounded-xl px-3 py-2 text-center text-xs font-bold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#438FCB]/60 sm:px-5 sm:text-sm ${
                       isActive
                         ? 'text-white'
-                        : 'text-slate-700 hover:text-slate-950'
+                        : 'text-slate-300 hover:text-white'
                     }`}
                   >
                     {isActive && (
@@ -308,7 +308,7 @@ export function ResultadosClient() {
               <div
                 role="tablist"
                 aria-label="Seleccionar clase"
-                className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex sm:w-auto"
+                className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-white/10 bg-[#111622] p-1 shadow-sm sm:inline-flex sm:w-auto"
               >
                 {CLASS_TABS.map((cls) => {
                   const isActive = cls.value === selectedClass;
@@ -319,17 +319,17 @@ export function ResultadosClient() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => handleClassChange(cls.value)}
-                      className={`relative whitespace-nowrap rounded-lg px-2 py-2 text-center text-xs font-bold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]/60 sm:px-4 sm:py-1.5 ${
+                      className={`relative whitespace-nowrap rounded-lg px-2 py-2 text-center text-xs font-bold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#438FCB]/60 sm:px-4 sm:py-1.5 ${
                         isActive
                           ? 'text-white'
-                          : 'text-slate-600 hover:text-slate-950'
+                          : 'text-slate-300 hover:text-white'
                       }`}
                     >
                       {isActive && (
                         <motion.span
                           layoutId="resultados-light-class-pill"
                           transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 rounded-lg bg-[#0c2348]"
+                          className="absolute inset-0 rounded-lg bg-[#1d4ed8]"
                         />
                       )}
                       <span className="relative z-10">{cls.label}</span>
@@ -338,7 +338,7 @@ export function ResultadosClient() {
                 })}
               </div>
             ) : (
-              <span className="inline-flex items-center rounded-full border border-[#1d4ed8]/20 bg-[#0c2348]/8 px-3.5 py-1.5 text-center text-[11px] font-bold text-[#0c2348] sm:text-xs">
+              <span className="inline-flex items-center rounded-full border border-[#438FCB]/30 bg-[#438FCB]/15 px-3.5 py-1.5 text-center text-[11px] font-bold text-[#7cc4fa] sm:text-xs">
                 <span>Top 12 rankeados de C1 y C2 · Fecha única juntos</span>
               </span>
             )}
@@ -356,30 +356,30 @@ export function ResultadosClient() {
       <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-12 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-xl font-extrabold leading-tight tracking-tight text-[#F2F2F2] sm:text-3xl">
               {headingTitle}
             </h1>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-[#1d4ed8]/20 bg-[#0c2348]/8 px-3 py-1 text-xs font-bold text-[#0c2348]">
+              <span className="inline-flex items-center rounded-full border border-[#438FCB]/30 bg-[#438FCB]/15 px-3 py-1 text-xs font-bold text-[#7cc4fa]">
                 Temporada {selectedSeason} · Fecha {selectedRound} de{' '}
                 {LEAGUE_CONFIG.totalSeasonRounds}
               </span>
 
               {primaryDate && (
-                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span className="inline-flex items-center rounded-full border border-white/10 bg-[#111622] px-3 py-1 text-xs font-semibold text-slate-300">
                   {formatFullRaceDay(primaryDate)}
                 </span>
               )}
 
               {activeRound?.circuit && (
-                <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
+                <span className="inline-flex items-center rounded-full border border-white/10 bg-[#111622] px-3 py-1 text-xs font-semibold text-slate-300">
                   {activeRound.circuit}
                 </span>
               )}
 
               {isViewingNewestOverall && (
-                <span className="inline-flex items-center rounded-full bg-emerald-600/10 px-3 py-1 text-xs font-bold text-emerald-700">
+                <span className="inline-flex items-center rounded-full border border-emerald-400/25 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
                   Última cargada
                 </span>
               )}
@@ -400,7 +400,7 @@ export function ResultadosClient() {
                 setZoomImage(null);
                 setZoomed(false);
               }}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-[#0c2348] transition-colors hover:border-[#1d4ed8]/40 hover:bg-white"
+              className="rounded-xl border border-white/15 bg-[#111622] px-3.5 py-2 text-xs font-bold text-[#7cc4fa] transition-colors hover:border-[#438FCB]/50 hover:bg-[#161e2e]"
             >
               Ver última cargada ({newestRound.seasonCode} · F{newestRound.roundNumber})
             </button>
@@ -408,11 +408,11 @@ export function ResultadosClient() {
         </div>
 
         {/* Barra de navegación por Temporada y Fecha (1 a 4) */}
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/90 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-white/10 bg-[#111622] p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex items-center gap-2.5">
             <label
               htmlFor="resultados-season-selector"
-              className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-500"
+              className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400"
             >
               Temporada
             </label>
@@ -420,7 +420,7 @@ export function ResultadosClient() {
               id="resultados-season-selector"
               value={selectedSeason}
               onChange={(e) => handleSeasonChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/40 sm:w-auto sm:text-sm"
+              className="w-full rounded-xl border border-white/15 bg-[#161c2a] px-3 py-2 text-base font-bold text-[#F2F2F2] shadow-sm focus:border-[#438FCB] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:w-auto sm:text-sm"
             >
               {availableSeasons.map((season) => (
                 <option key={season} value={season}>
@@ -450,10 +450,10 @@ export function ResultadosClient() {
                   onClick={() => handleRoundChange(num)}
                   className={`relative flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-colors sm:px-4 ${
                     active
-                      ? 'bg-[#0c2348] text-white shadow-sm'
+                      ? 'bg-[#1d4ed8] text-white shadow-sm'
                       : hasPublished
-                        ? 'bg-white text-slate-800 hover:bg-slate-200/70'
-                        : 'bg-slate-100 text-slate-400 hover:bg-slate-200/60 hover:text-slate-600'
+                        ? 'border border-white/10 bg-[#161c2a] text-slate-200 hover:bg-white/10'
+                        : 'bg-white/[0.04] text-slate-500 hover:bg-white/[0.08] hover:text-slate-300'
                   }`}
                 >
                   <span>Fecha {num}</span>
@@ -487,7 +487,7 @@ export function ResultadosClient() {
               className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
                 selectedSessionFilter === 'all'
                   ? 'bg-[#1d4ed8] text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  : 'border border-white/10 bg-[#111622] text-slate-300 hover:bg-white/10 hover:text-white'
               }`}
             >
               Todas ({roundSessions.length})
@@ -500,7 +500,7 @@ export function ResultadosClient() {
                 className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
                   selectedSessionFilter === sess.id
                     ? 'bg-[#1d4ed8] text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    : 'border border-white/10 bg-[#111622] text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 {SESSION_TYPE_LABELS[sess.sessionType]}
@@ -509,7 +509,7 @@ export function ResultadosClient() {
           </div>
         )}
 
-        {/* Separador diagonal gris estilo Turismo Pista */}
+        {/* Separador diagonal oscuro */}
         <svg
           viewBox="0 0 1200 18"
           preserveAspectRatio="none"
@@ -518,7 +518,7 @@ export function ResultadosClient() {
         >
           <path
             d="M0 4 H44 L56 16 H68 L80 4 H1200 V9 H82 L68 18 H54 L40 9 H0 Z"
-            fill="#e2e8f0"
+            fill="#1e293b"
           />
         </svg>
 
@@ -550,20 +550,20 @@ export function ResultadosClient() {
                     return (
                       <article
                         key={session.id}
-                        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_14px_38px_-18px_rgba(15,23,42,0.2)]"
+                        className="overflow-hidden rounded-2xl border border-white/10 bg-[#111622] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)]"
                       >
                         {/* Cabecera de la sesión */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 border-l-4 border-l-[#1d4ed8] bg-slate-50 px-4 py-3.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 border-l-4 border-l-[#438FCB] bg-[#161c2a] px-4 py-3.5">
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-md bg-[#0c2348] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                              <span className="rounded-md bg-[#1d4ed8] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
                                 {sessionLabel}
                               </span>
-                              <span className="text-xs font-bold text-slate-700">
+                              <span className="text-xs font-bold text-[#F2F2F2]">
                                 {activeRound.seasonCode} · Fecha {activeRound.roundNumber}
                               </span>
                             </div>
-                            <p className="mt-1 text-xs font-medium text-slate-500">
+                            <p className="mt-1 text-xs font-medium text-slate-400">
                               {RESULT_CATEGORY_LABELS[activeRound.category]}
                               {activeRound.category !== 'copa_laps'
                                 ? ` · ${RACE_CLASS_LABELS[activeRound.raceClass]}`
@@ -583,7 +583,7 @@ export function ResultadosClient() {
                                   alt: `${headingTitle} · ${sessionLabel} — Fecha ${activeRound.roundNumber} (${formatDateNumericAr(activeRound.raceDate)})`,
                                 })
                               }
-                              className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950"
+                              className="inline-flex items-center rounded-lg border border-white/15 bg-[#111622] px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition-colors hover:border-[#438FCB]/50 hover:text-white"
                             >
                               Ampliar
                             </button>
@@ -606,13 +606,13 @@ export function ResultadosClient() {
                                   key={`${img.url}-${idx}`}
                                   className={
                                     validImages.length > 1
-                                      ? 'overflow-hidden rounded-lg border border-slate-200'
+                                      ? 'overflow-hidden rounded-lg border border-white/10'
                                       : ''
                                   }
                                 >
                                   {validImages.length > 1 && (
-                                    <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-1.5">
-                                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#0c2348]">
+                                    <div className="flex items-center justify-between border-b border-white/10 bg-[#161c2a] px-3 py-1.5">
+                                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8]">
                                         {img.label || `Imagen ${idx + 1}`}
                                       </span>
                                       <button
@@ -620,7 +620,7 @@ export function ResultadosClient() {
                                         onClick={() =>
                                           setZoomImage({ url: img.url, alt: altText })
                                         }
-                                        className="text-[11px] font-semibold text-[#1d4ed8] hover:underline"
+                                        className="text-[11px] font-semibold text-[#7cc4fa] hover:underline"
                                       >
                                         Ampliar
                                       </button>
@@ -655,8 +655,8 @@ export function ResultadosClient() {
 
                         {/* Tabla de resultados cargados a mano (opcional) */}
                         {hasManual && (
-                          <div className={validImages.length > 0 ? 'border-t border-slate-200' : ''}>
-                            <div className="flex items-center justify-end bg-slate-50 px-4 pt-2.5 text-[11px] text-slate-500 md:hidden">
+                          <div className={validImages.length > 0 ? 'border-t border-white/10' : ''}>
+                            <div className="flex items-center justify-end bg-[#161c2a]/70 px-4 pt-2.5 text-[11px] text-slate-400 md:hidden">
                               Deslizá horizontalmente para ver la tabla completa
                             </div>
                             <div className="overflow-x-auto">
@@ -676,7 +676,7 @@ export function ResultadosClient() {
                                   {session.manualResults.map((row) => (
                                     <tr
                                       key={row.id}
-                                      className="border-b border-slate-100 last:border-b-0 odd:bg-white even:bg-slate-50/70"
+                                      className="border-b border-white/[0.07] last:border-b-0 odd:bg-[#111622] even:bg-[#151b28]"
                                     >
                                       <td className="px-3 py-2.5 font-extrabold tabular-nums sm:px-4">
                                         <span
@@ -687,33 +687,33 @@ export function ResultadosClient() {
                                                 ? 'bg-slate-300 text-slate-900'
                                                 : row.position === 3
                                                   ? 'bg-orange-300/80 text-slate-950'
-                                                  : 'text-slate-700'
+                                                  : 'text-slate-300'
                                           }`}
                                         >
                                           {row.position}
                                         </span>
                                       </td>
-                                      <td className="px-3 py-2.5 font-bold tabular-nums text-slate-600 sm:px-4">
+                                      <td className="px-3 py-2.5 font-bold tabular-nums text-slate-400 sm:px-4">
                                         {row.carNumber ? `#${row.carNumber}` : '—'}
                                       </td>
-                                      <td className="px-3 py-2.5 font-bold text-slate-900 sm:px-4">
+                                      <td className="px-3 py-2.5 font-bold text-[#F2F2F2] sm:px-4">
                                         {row.pilotName}
                                         {row.isFastestLap && (
-                                          <span className="ml-2 rounded bg-purple-100 px-1.5 py-0.5 text-[10px] font-bold text-purple-700">
+                                          <span className="ml-2 rounded bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">
                                             VR
                                           </span>
                                         )}
                                       </td>
-                                      <td className="px-3 py-2.5 text-slate-600 sm:px-4">
+                                      <td className="px-3 py-2.5 text-slate-300 sm:px-4">
                                         {row.carModel}
                                       </td>
-                                      <td className="px-3 py-2.5 tabular-nums text-slate-700 sm:px-4">
+                                      <td className="px-3 py-2.5 tabular-nums text-slate-200 sm:px-4">
                                         {row.totalTimeOrGap}
                                       </td>
-                                      <td className="px-3 py-2.5 tabular-nums text-slate-600 sm:px-4">
+                                      <td className="px-3 py-2.5 tabular-nums text-slate-300 sm:px-4">
                                         {row.bestLap}
                                       </td>
-                                      <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-[#0c2348] sm:px-4">
+                                      <td className="px-3 py-2.5 text-right font-extrabold tabular-nums text-[#E3CD08] sm:px-4">
                                         {row.points}
                                       </td>
                                     </tr>
@@ -727,14 +727,14 @@ export function ResultadosClient() {
                         {/* Sesión creada sin contenido todavía */}
                         {validImages.length === 0 && !hasManual && (
                           <div className="px-4 py-10 text-center sm:px-6 sm:py-12">
-                            <p className="text-sm font-bold text-slate-800">
+                            <p className="text-sm font-bold text-[#F2F2F2]">
                               Sesión creada — resultados pendientes de carga
                             </p>
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-xs text-slate-400">
                               Podés subir imágenes o cargar posiciones a mano desde{' '}
                               <Link
                                 href="/admin"
-                                className="font-semibold text-[#1d4ed8] underline-offset-2 hover:underline"
+                                className="font-semibold text-[#38bdf8] underline-offset-2 hover:underline"
                               >
                                 Admin
                               </Link>
@@ -747,21 +747,21 @@ export function ResultadosClient() {
                   })}
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_36px_-18px_rgba(15,23,42,0.14)]">
+                <div className="overflow-hidden rounded-xl border border-white/10 bg-[#111622] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)]">
                   <div className="bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#0099cc] px-4 py-3 text-[11px] font-bold uppercase tracking-wider text-white sm:px-5">
                     {headingTitle} · {selectedSeason} · Fecha {selectedRound}
                   </div>
 
-                  <div className="bg-white px-4 py-10 text-center sm:px-6 sm:py-16">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
+                  <div className="bg-[#111622] px-4 py-10 text-center sm:px-6 sm:py-16">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#161c2a] text-slate-400">
                       <ImageIcon className="h-6 w-6" aria-hidden="true" />
                     </div>
-                    <h2 className="mt-4 text-lg font-bold text-slate-900">
+                    <h2 className="mt-4 text-lg font-bold text-[#F2F2F2]">
                       {activeRound
                         ? 'Esta fecha fue publicada sin sesiones todavía'
                         : 'Todavía no hay resultados publicados para esta fecha'}
                     </h2>
-                    <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+                    <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
                       Creá la fecha dentro de su temporada en el panel de administración,
                       agregá Final 1, Final 2, Sprint o Extra Larga y publicala.
                     </p>
@@ -781,8 +781,8 @@ export function ResultadosClient() {
                 const hasSImg = Boolean(sUrl) && !failedSrcs[sUrl];
                 const sText = activeRound.sanctionsText?.trim() || '';
                 return (
-                  <div className="mt-7 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_36px_-18px_rgba(15,23,42,0.14)] sm:mt-10">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-red-200/80 bg-gradient-to-r from-red-700 via-red-600 to-rose-600 px-4 py-3 text-white sm:px-5 sm:py-3.5">
+                  <div className="mt-7 overflow-hidden rounded-xl border border-white/10 bg-[#111622] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)] sm:mt-10">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-red-500/30 bg-gradient-to-r from-red-800 via-red-700 to-rose-700 px-4 py-3 text-white sm:px-5 sm:py-3.5">
                       <h2 className="text-xs font-extrabold uppercase tracking-wider sm:text-base">
                         Sanciones — {activeRound.seasonCode} · Fecha{' '}
                         {activeRound.roundNumber}
@@ -805,7 +805,7 @@ export function ResultadosClient() {
                     </div>
 
                     {hasSImg && (
-                      <div className="border-b border-slate-200 bg-slate-50/40">
+                      <div className="border-b border-white/10 bg-[#0d111a]">
                         <button
                           type="button"
                           onClick={() =>
@@ -815,7 +815,7 @@ export function ResultadosClient() {
                             })
                           }
                           aria-label={`Ampliar imagen de sanciones de Fecha ${activeRound.roundNumber}`}
-                          className="block w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                          className="block w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -834,11 +834,11 @@ export function ResultadosClient() {
                     )}
 
                     {sText && (
-                      <div className="bg-white px-4 py-5 sm:px-7 sm:py-7">
+                      <div className="bg-[#111622] px-4 py-5 sm:px-7 sm:py-7">
                         <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                           Comunicado oficial · Comisariato Deportivo
                         </p>
-                        <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-800 sm:text-[15px]">
+                        <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-200 sm:text-[15px]">
                           {sText}
                         </div>
                       </div>

@@ -84,7 +84,7 @@ export function PosicionesClient() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar piloto, auto o número..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-base text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm"
+            className="w-full rounded-2xl border border-white/15 bg-[#111622] py-2.5 pl-10 pr-4 text-base text-[#F2F2F2] shadow-sm placeholder:text-slate-500 focus:border-[#438FCB] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:text-sm"
           />
         </div>
       </div>
@@ -105,7 +105,7 @@ export function PosicionesClient() {
                   key={driver.id}
                   className={cn(
                     'p-4 sm:p-6',
-                    idx === 0 && 'border-[#1d4ed8]/30 bg-gradient-to-br from-sky-50 via-white to-white'
+                    idx === 0 && 'border-[#438FCB]/40 bg-gradient-to-br from-[#132238] via-[#111622] to-[#111622]'
                   )}
                 >
                   <div className="flex items-center justify-between">
@@ -113,38 +113,38 @@ export function PosicionesClient() {
                       className={cn(
                         'inline-flex items-center rounded-xl px-2.5 py-1 text-xs font-bold tabular-nums',
                         idx === 0
-                          ? 'bg-[#0c2348] text-white'
+                          ? 'bg-amber-400 text-slate-950'
                           : idx === 1
-                            ? 'bg-slate-200 text-slate-800'
-                            : 'bg-amber-100 text-amber-800'
+                            ? 'bg-slate-300 text-slate-900'
+                            : 'bg-orange-300/85 text-slate-950'
                       )}
                     >
                       P{idx + 1}
                     </span>
-                    <span className="text-sm font-semibold tabular-nums text-slate-500">
+                    <span className="text-sm font-semibold tabular-nums text-slate-400">
                       #{driver.carNumber}
                     </span>
                   </div>
 
-                  <h2 className="mt-4 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                  <h2 className="mt-4 text-xl font-bold tracking-tight text-[#F2F2F2] sm:text-2xl">
                     {driver.pilotName}
                   </h2>
-                  <p className="text-xs text-slate-600">{driver.carModel}</p>
+                  <p className="text-xs text-slate-400">{driver.carModel}</p>
 
-                  <div className="mt-5 flex flex-wrap items-end justify-between gap-2 rounded-2xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 sm:px-4 sm:py-3">
-                    <div className="flex gap-4 text-xs text-slate-500">
+                  <div className="mt-5 flex flex-wrap items-end justify-between gap-2 rounded-2xl border border-white/10 bg-[#161c2a] px-3.5 py-2.5 sm:px-4 sm:py-3">
+                    <div className="flex gap-4 text-xs text-slate-400">
                       <span>
-                        <strong className="tabular-nums text-slate-900">{driver.wins}</strong> Vic.
+                        <strong className="tabular-nums text-[#F2F2F2]">{driver.wins}</strong> Vic.
                       </span>
                       <span>
-                        <strong className="tabular-nums text-slate-900">{driver.podiums}</strong> Pod.
+                        <strong className="tabular-nums text-[#F2F2F2]">{driver.podiums}</strong> Pod.
                       </span>
                       <span>
-                        <strong className="tabular-nums text-slate-900">{driver.fastestLaps}</strong> VR
+                        <strong className="tabular-nums text-[#F2F2F2]">{driver.fastestLaps}</strong> VR
                       </span>
                     </div>
-                    <span className="text-2xl font-bold tabular-nums text-[#1d4ed8]">
-                      {driver.points} <span className="text-xs font-medium text-slate-500">PTS</span>
+                    <span className="text-2xl font-bold tabular-nums text-[#E3CD08]">
+                      {driver.points} <span className="text-xs font-medium text-slate-400">PTS</span>
                     </span>
                   </div>
                 </SpotlightCard>
@@ -156,7 +156,7 @@ export function PosicionesClient() {
 
       {/* Tabla principal */}
       <div className="surface-panel mt-8 overflow-hidden rounded-3xl">
-        <div className="flex items-center justify-end bg-slate-50 px-4 pt-2.5 text-[11px] text-slate-500 md:hidden">
+        <div className="flex items-center justify-end bg-[#161c2a] px-4 pt-2.5 text-[11px] text-slate-400 md:hidden">
           Deslizá horizontalmente para ver la tabla completa
         </div>
         <div className="overflow-x-auto">
@@ -223,7 +223,7 @@ export function PosicionesClient() {
                 <tr>
                   <td
                     colSpan={raceClass === 'C2' ? 9 : 8}
-                    className="px-5 py-10 text-center text-sm text-slate-500"
+                    className="px-5 py-10 text-center text-sm text-slate-400"
                   >
                     No se encontraron pilotos que coincidan con “{query}”.
                   </td>
@@ -232,7 +232,7 @@ export function PosicionesClient() {
                 filtered.map((row, index) => (
                   <tr
                     key={row.id}
-                    className="border-b border-slate-100 last:border-b-0 odd:bg-white even:bg-slate-50/70 transition-colors hover:bg-sky-50/70"
+                    className="border-b border-white/[0.07] last:border-b-0 odd:bg-[#111622] even:bg-[#151b28] transition-colors hover:bg-[#438FCB]/10"
                   >
                     <td className="px-3 py-2.5 font-bold tabular-nums sm:px-5 sm:py-3.5">
                       <span
@@ -244,25 +244,25 @@ export function PosicionesClient() {
                               ? 'bg-slate-300 text-slate-900'
                               : index === 2
                                 ? 'bg-orange-300/80 text-slate-950'
-                                : 'text-slate-600'
+                                : 'text-slate-300'
                         )}
                       >
                         {index + 1}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-sm font-semibold text-slate-900 sm:px-5 sm:py-3.5 sm:text-base">
+                    <td className="px-3 py-2.5 text-sm font-semibold text-[#F2F2F2] sm:px-5 sm:py-3.5 sm:text-base">
                       {row.pilotName}
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 sm:px-5 sm:py-3.5">
+                    <td className="px-3 py-2.5 text-slate-300 sm:px-5 sm:py-3.5">
                       <span>{row.carModel}</span>{' '}
-                      <span className="text-xs font-semibold tabular-nums text-[#1d4ed8]">
+                      <span className="text-xs font-semibold tabular-nums text-[#38bdf8]">
                         #{row.carNumber}
                       </span>
                     </td>
                     {raceClass === 'C2' && (
                       <td className="px-3 py-2.5 sm:px-5 sm:py-3.5">
                         {row.subLeague ? (
-                          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                          <span className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-medium text-slate-200">
                             {row.subLeague}
                           </span>
                         ) : (
@@ -270,19 +270,19 @@ export function PosicionesClient() {
                         )}
                       </td>
                     )}
-                    <td className="px-3 py-2.5 text-center tabular-nums text-slate-600 sm:px-5 sm:py-3.5">
+                    <td className="px-3 py-2.5 text-center tabular-nums text-slate-300 sm:px-5 sm:py-3.5">
                       {row.racesStarted}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-800 sm:px-5 sm:py-3.5">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-200 sm:px-5 sm:py-3.5">
                       {row.wins}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-800 sm:px-5 sm:py-3.5">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-200 sm:px-5 sm:py-3.5">
                       {row.podiums}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-600 sm:px-5 sm:py-3.5">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3.5">
                       {row.fastestLaps}
                     </td>
-                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#0c2348] sm:px-5 sm:py-3.5 sm:text-base">
+                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#E3CD08] sm:px-5 sm:py-3.5 sm:text-base">
                       {row.points}
                     </td>
                   </tr>

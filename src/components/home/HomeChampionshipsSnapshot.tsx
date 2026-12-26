@@ -97,21 +97,21 @@ export function HomeChampionshipsSnapshot() {
     <div>
       {/* Cabecera de sección */}
       <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
-        <div className="border-l-4 border-[#1d4ed8] pl-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#1d4ed8] sm:text-xs">
+        <div className="border-l-4 border-[#438FCB] pl-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8] sm:text-xs">
             Campeonatos actualizados
           </p>
-          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-3xl">
             Posiciones de cada clase
           </h2>
-          <p className="mt-1 text-xs font-medium text-slate-600 sm:text-sm">
+          <p className="mt-1 text-xs font-medium text-slate-400 sm:text-sm">
             Última tabla publicada en Clase 1, Clase 2 y Automobilista.
           </p>
         </div>
 
         <Link
           href="/campeonatos"
-          className="inline-flex w-fit items-center justify-center rounded-2xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#0c2348] shadow-sm transition-colors hover:bg-slate-100 sm:text-sm"
+          className="inline-flex w-fit items-center justify-center rounded-2xl border border-white/15 bg-[#111622] px-4 py-2 text-xs font-bold text-[#F2F2F2] shadow-sm transition-colors hover:border-[#438FCB]/50 hover:bg-[#161e2e] sm:text-sm"
         >
           Ver campeonatos
         </Link>
@@ -169,11 +169,11 @@ export function HomeChampionshipsSnapshot() {
             >
               {/* Título limpio arriba de cada campeonato */}
               <div className="flex items-center justify-between gap-2 px-0.5">
-                <h3 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                <h3 className="text-base font-extrabold tracking-tight text-[#F2F2F2] sm:text-lg">
                   {cls.label}
                 </h3>
                 {activeChamp && (
-                  <span className="rounded-full bg-[#1d4ed8]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0c2348]">
+                  <span className="rounded-full border border-[#438FCB]/30 bg-[#438FCB]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#7cc4fa]">
                     {activeChamp.seasonCode}
                     {latestRound !== null ? ` · F${latestRound}` : ''}
                   </span>
@@ -193,7 +193,7 @@ export function HomeChampionshipsSnapshot() {
                     })
                   }
                   aria-label={`Ampliar tabla de ${titleLabel}`}
-                  className="block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.22)] transition-shadow duration-200 hover:shadow-[0_24px_48px_-14px_rgba(12,35,72,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8]"
+                  className="block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-[#0d111a] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition-all duration-200 hover:ring-[#438FCB]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#438FCB]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -215,7 +215,7 @@ export function HomeChampionshipsSnapshot() {
                 <motion.div
                   whileHover={{ y: -6, scale: 1.012 }}
                   transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.18)] transition-shadow duration-200 hover:shadow-[0_24px_48px_-14px_rgba(12,35,72,0.26)]"
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#111622] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)] transition-shadow duration-200 hover:shadow-[0_24px_48px_-14px_rgba(0,0,0,0.85)]"
                 >
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
@@ -233,7 +233,7 @@ export function HomeChampionshipsSnapshot() {
                           return (
                             <tr
                               key={row.id}
-                              className="border-t border-slate-100 odd:bg-white even:bg-slate-50/70"
+                              className="border-t border-white/[0.07] odd:bg-[#111622] even:bg-[#151b28]"
                             >
                               <td className="px-2.5 py-2 font-extrabold tabular-nums">
                                 <span
@@ -244,25 +244,25 @@ export function HomeChampionshipsSnapshot() {
                                         ? 'bg-slate-300 text-slate-900'
                                         : pos === 3
                                           ? 'bg-orange-300/80 text-slate-950'
-                                          : 'text-slate-700'
+                                          : 'text-slate-300'
                                   }`}
                                 >
                                   {pos}
                                 </span>
                               </td>
                               <td className="px-2.5 py-2">
-                                <span className="block truncate font-bold text-slate-900">
+                                <span className="block truncate font-bold text-[#F2F2F2]">
                                   {row.pilotName}
                                 </span>
-                                <span className="block truncate text-[10px] text-slate-500">
+                                <span className="block truncate text-[10px] text-slate-400">
                                   {row.carModel}
                                   {row.carNumber ? ` #${row.carNumber}` : ''}
                                 </span>
                               </td>
-                              <td className="px-2 py-2 text-center tabular-nums text-slate-600">
+                              <td className="px-2 py-2 text-center tabular-nums text-slate-300">
                                 {row.wins}
                               </td>
-                              <td className="px-2.5 py-2 text-right font-extrabold tabular-nums text-[#0c2348]">
+                              <td className="px-2.5 py-2 text-right font-extrabold tabular-nums text-[#E3CD08]">
                                 {row.points}
                               </td>
                             </tr>
@@ -276,11 +276,11 @@ export function HomeChampionshipsSnapshot() {
 
               {/* Estado vacío si todavía no se publicó */}
               {!showImage && !showManualTable && (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500">
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-[#111622] px-4 py-12 text-center">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#161c2a] text-slate-400">
                     <ImageIcon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <p className="mt-2.5 text-xs font-bold text-slate-700">
+                  <p className="mt-2.5 text-xs font-bold text-slate-300">
                     Sin tabla publicada todavía
                   </p>
                 </div>
@@ -303,8 +303,8 @@ export function HomeChampionshipsSnapshot() {
                 className={cn(
                   'rounded-full px-3 py-1 text-[11px] font-bold transition-colors',
                   active
-                    ? 'bg-[#0c2348] text-white shadow-sm'
-                    : 'bg-slate-200/80 text-slate-700 hover:bg-slate-300/70'
+                    ? 'bg-[#438FCB] text-white shadow-sm'
+                    : 'bg-white/10 text-slate-300 hover:bg-white/15'
                 )}
               >
                 {cls.label}
@@ -312,7 +312,7 @@ export function HomeChampionshipsSnapshot() {
             );
           })}
         </div>
-        <span className="text-[11px] font-medium text-slate-500">
+        <span className="text-[11px] font-medium text-slate-400">
           Deslizá para ver las 3 clases
         </span>
       </div>

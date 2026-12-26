@@ -75,7 +75,7 @@ export function HeroWinnersCarousel() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       aria-label="Banner principal de L.A.P.S."
-      className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#05080f] shadow-[0_22px_50px_-14px_rgba(15,23,42,0.26)] sm:rounded-[2rem]"
+      className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#05080f] shadow-[0_22px_50px_-14px_rgba(0,0,0,0.65)] ring-1 ring-white/10 sm:rounded-[2rem]"
     >
       {/* Todas las imagenes montadas y precargadas para crossfade instantaneo sin pantalla negra */}
       {slides.map((slide, idx) => {

@@ -67,16 +67,16 @@ export function AdminLoginClient() {
 
   return (
     <PageTransition className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-float sm:p-8">
+      <div className="rounded-3xl border border-white/10 bg-[#111622] p-5 text-[#F2F2F2] shadow-float sm:p-8">
         <div className="flex flex-col items-center text-center">
           <LapsCrest size="lg" />
-          <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#1d4ed8]">
+          <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#38bdf8]">
             Acceso Restringido
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#F2F2F2] sm:text-3xl">
             Panel Admin L.A.P.S.
           </h1>
-          <p className="mt-2 text-xs text-slate-600">
+          <p className="mt-2 text-xs text-slate-400">
             Ingresá con tu correo y contraseña de administrador para gestionar campeonatos,
             resultados, banners, textos y transferencias.
           </p>
@@ -86,7 +86,7 @@ export function AdminLoginClient() {
           <div>
             <label
               htmlFor="admin-email"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300"
             >
               Correo electrónico
             </label>
@@ -98,14 +98,14 @@ export function AdminLoginClient() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@laps.com.ar"
-              className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm"
+              className="w-full rounded-2xl border border-white/15 bg-[#161c2a] px-4 py-3 text-base text-[#F2F2F2] placeholder:text-slate-500 focus:border-[#438FCB] focus:bg-[#1a2233] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:text-sm"
             />
           </div>
 
           <div>
             <label
               htmlFor="admin-password"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300"
             >
               Contraseña
             </label>
@@ -118,12 +118,12 @@ export function AdminLoginClient() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 pr-20 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm"
+                className="w-full rounded-2xl border border-white/15 bg-[#161c2a] px-4 py-3 pr-20 text-base text-[#F2F2F2] placeholder:text-slate-500 focus:border-[#438FCB] focus:bg-[#1a2233] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:text-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
               >
                 {showPassword ? 'Ocultar' : 'Mostrar'}
               </button>
@@ -133,7 +133,7 @@ export function AdminLoginClient() {
           {error && (
             <p
               role="alert"
-              className="rounded-2xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"
+              className="rounded-2xl border border-red-400/30 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-200"
             >
               {error}
             </p>

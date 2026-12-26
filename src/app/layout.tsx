@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Barlow_Condensed, Inter, Rajdhani } from 'next/font/google';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { ScrollProgressBar } from '@/components/motion/ScrollProgressBar';
-import { TelemetryTicker } from '@/components/motion/TelemetryTicker';
 import { StoreProvider } from '@/components/providers/StoreProvider';
+import { MainContentWrapper } from '@/components/layout/MainContentWrapper';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import './globals.css';
@@ -12,6 +12,21 @@ const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-inter',
+  display: 'swap',
+});
+
+const barlowCondensed = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: ['800'],
+  style: ['italic'],
+  variable: '--font-barlow-condensed',
+  display: 'swap',
+});
+
+const rajdhani = Rajdhani({
+  subsets: ['latin'],
+  weight: ['600'],
+  variable: '--font-rajdhani',
   display: 'swap',
 });
 
@@ -37,17 +52,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es-AR" className={inter.variable}>
-      <body className="min-h-screen bg-canvas font-sans text-txt-primary antialiased selection:bg-[#1d4ed8]/15 selection:text-[#0c2348]">
+    <html
+      lang="es-AR"
+      className={`${inter.variable} ${barlowCondensed.variable} ${rajdhani.variable}`}
+    >
+      <body className="min-h-screen bg-canvas font-sans text-txt-primary antialiased selection:bg-[#438FCB]/30 selection:text-white">
         <MotionProvider>
           <ScrollProgressBar />
           <StoreProvider>
             <div className="flex min-h-screen flex-col">
               <Navbar />
-              <div className="carbon-fiber-glossy pt-[72px] sm:pt-[84px]">
-                <TelemetryTicker />
-              </div>
-              <main className="flex-1">{children}</main>
+              <MainContentWrapper>{children}</MainContentWrapper>
               <Footer />
             </div>
           </StoreProvider>

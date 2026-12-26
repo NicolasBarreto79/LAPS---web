@@ -1,170 +1,218 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Calendar, ChevronDown } from 'lucide-react';
 import { useLapsStore } from '@/components/providers/StoreProvider';
 import { cn } from '@/lib/utils';
 
 export function UpcomingSeasonsSection() {
   const { data } = useLapsStore();
+  const [openCalendars, setOpenCalendars] = useState<Record<string, boolean>>({});
   const cards = (data.upcomingSeasons ?? []).filter((item) => item.isPublished);
 
   if (cards.length === 0) return null;
 
+  const toggleCalendar = (id: string) => {
+    setOpenCalendars((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   const gridClass =
     cards.length === 1
-      ? 'mx-auto grid max-w-2xl gap-6'
+      ? 'mx-auto grid max-w-2xl items-start gap-6'
       : cards.length === 2
-        ? 'grid gap-6 md:grid-cols-2'
-        : 'grid gap-6 md:grid-cols-2 lg:grid-cols-3';
+        ? 'grid items-start gap-6 md:grid-cols-2'
+        : 'grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3';
 
   return (
     <div>
-      <div className="mb-6 border-l-4 border-[#1d4ed8] pl-3.5 sm:mb-8">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[#1d4ed8] sm:text-xs">
+      <div className="mb-6 border-l-4 border-[#438FCB] pl-3.5 sm:mb-8">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8] sm:text-xs">
           Campeonatos por arrancar
         </p>
-        <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+        <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-3xl">
           INSCRIBITE A LA NUEVA TEMPORADA
         </h2>
-        <p className="mt-1 text-xs font-medium text-slate-600 sm:text-sm">
+        <p className="mt-1 text-xs font-medium text-slate-400 sm:text-sm">
           Conocé los próximos campeonatos, autos y mods, calendario completo, circuitos de cada fecha y horarios.
         </p>
       </div>
 
       <div className={gridClass}>
-        {cards.map((card) => (
-          <article
-            key={card.id}
-            className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_14px_36px_-16px_rgba(15,23,42,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_-18px_rgba(15,23,42,0.22)]"
-          >
-            {/* Imagen del auto o mod */}
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
-              {card.imageUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={card.imageUrl}
-                  alt={card.modName || card.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0c2348] to-[#1d4ed8] px-4 text-center text-sm font-bold text-white/85">
-                  {card.title}
-                </div>
-              )}
+        {cards.map((card) => {
+          const isOpen = Boolean(openCalendars[card.id]);
+          const panelId = `calendar-${card.id}`;
 
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070d18]/92 via-[#070d18]/35 to-black/25"
-              />
-
-              {/* Badges superiores */}
-              <div className="absolute left-3.5 right-3.5 top-3.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-[#0c2348]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-                  {card.seasonCode}
-                </span>
-                <span className="rounded-full border border-white/25 bg-black/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-                  {card.simulator} · {card.raceClass}
-                </span>
-              </div>
-
-              {/* Texto principal sobre la imagen */}
-              <div className="absolute inset-x-4 bottom-3.5">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#38bdf8] sm:text-[11px]">
-                  INSCRIBITE A LA NUEVA TEMPORADA
-                </p>
-                <h3 className="mt-0.5 text-lg font-extrabold leading-tight tracking-tight text-white sm:text-xl">
-                  {card.title}
-                </h3>
-                {card.modName && (
-                  <p className="mt-0.5 truncate text-xs font-medium text-slate-200">
-                    {card.modName}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Franja de inicio y horario */}
-            <div className="grid grid-cols-1 gap-2 border-y border-slate-200/80 bg-slate-50 px-4 py-3 sm:grid-cols-2 sm:gap-3 sm:px-5">
-              <div className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8]">
-                  Inicio
-                </span>
-                <span className="block truncate text-xs font-bold text-slate-900">
-                  {card.startDateLabel}
-                </span>
-              </div>
-              <div className="min-w-0">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#1d4ed8]">
-                  Horario
-                </span>
-                <span className="block truncate text-xs font-bold text-slate-900">
-                  {card.scheduleText}
-                </span>
-              </div>
-            </div>
-
-            {/* Detalles y calendario */}
-            <div className="flex flex-1 flex-col p-4 sm:p-5">
-              {card.description && (
-                <p className="mb-4 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                  {card.description}
-                </p>
-              )}
-
-              <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Calendario y circuitos
-                </p>
-                {card.rounds.length === 0 ? (
-                  <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
-                    Calendario a confirmar próximamente.
-                  </p>
+          return (
+            <article
+              key={card.id}
+              className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#111622] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)] transition-all duration-300 hover:-translate-y-1 hover:border-[#438FCB]/40 hover:shadow-[0_22px_48px_-18px_rgba(0,0,0,0.8)]"
+            >
+              {/* Imagen del auto o mod */}
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                {card.imageUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={card.imageUrl}
+                    alt={card.modName || card.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 ) : (
-                  <ul className="space-y-1.5">
-                    {card.rounds.map((round, idx) => (
-                      <li
-                        key={`${card.id}-r-${round.roundNumber}-${idx}`}
-                        className="flex items-start justify-between gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-2"
-                      >
-                        <div className="flex min-w-0 items-start gap-2">
-                          <span className="mt-0.5 shrink-0 rounded-md bg-[#0c2348] px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-white">
-                            F{round.roundNumber}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold leading-snug text-slate-900">
-                              {round.circuit}
-                            </p>
-                            {round.notes && (
-                              <p className="text-[10px] font-semibold text-[#1d4ed8]">
-                                {round.notes}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <span
-                          className={cn(
-                            'shrink-0 text-[11px] font-semibold tabular-nums text-slate-600'
-                          )}
-                        >
-                          {round.dateLabel}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0c2348] to-[#1d4ed8] px-4 text-center text-sm font-bold text-white/85">
+                    {card.title}
+                  </div>
                 )}
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070d18]/92 via-[#070d18]/35 to-black/25"
+                />
+
+                {/* Badges superiores */}
+                <div className="absolute left-3.5 right-3.5 top-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full bg-[#0c2348]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                    {card.seasonCode}
+                  </span>
+                  <span className="rounded-full border border-white/25 bg-black/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                    {card.simulator} · {card.raceClass}
+                  </span>
+                </div>
+
+                {/* Texto principal sobre la imagen */}
+                <div className="absolute inset-x-4 bottom-3.5">
+                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#38bdf8] sm:text-[11px]">
+                    INSCRIBITE A LA NUEVA TEMPORADA
+                  </p>
+                  <h3 className="mt-0.5 text-lg font-extrabold leading-tight tracking-tight text-white sm:text-xl">
+                    {card.title}
+                  </h3>
+                  {card.modName && (
+                    <p className="mt-0.5 truncate text-xs font-medium text-slate-200">
+                      {card.modName}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-auto pt-4">
-                <Link
-                  href={card.ctaHref || '/inscripcion'}
-                  className="btn-shimmer inline-flex w-full items-center justify-center rounded-2xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] px-4 py-3 text-center text-xs font-extrabold uppercase tracking-wide text-white shadow-[0_6px_16px_-6px_rgba(12,35,72,0.45)] transition-transform duration-200 hover:-translate-y-0.5 hover:brightness-110 sm:text-sm"
-                >
-                  {card.ctaLabel || 'INSCRIBITE A LA NUEVA TEMPORADA'}
-                </Link>
+              {/* Franja de inicio y horario */}
+              <div className="grid grid-cols-1 gap-2 border-y border-white/10 bg-[#161c2a] px-4 py-3 sm:grid-cols-2 sm:gap-3 sm:px-5">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                    Inicio
+                  </span>
+                  <span className="block truncate text-xs font-bold text-[#F2F2F2]">
+                    {card.startDateLabel}
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                    Horario
+                  </span>
+                  <span className="block truncate text-xs font-bold text-[#F2F2F2]">
+                    {card.scheduleText}
+                  </span>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+
+              {/* Detalles y calendario desplegable */}
+              <div className="flex flex-1 flex-col p-4 sm:p-5">
+                {card.description && (
+                  <p className="mb-4 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                    {card.description}
+                  </p>
+                )}
+
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleCalendar(card.id)}
+                    className="flex w-full items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#161c2a] px-3.5 py-2.5 text-left text-xs font-bold text-[#F2F2F2] transition-colors hover:border-[#438FCB]/50 hover:bg-[#1a2233] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#438FCB]/50"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Calendar className="h-3.5 w-3.5 shrink-0 text-[#38bdf8]" aria-hidden="true" />
+                      <span>{isOpen ? 'Ocultar calendario' : 'Ver calendario'}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-2">
+                      {card.rounds.length > 0 && (
+                        <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-300">
+                          {card.rounds.length} {card.rounds.length === 1 ? 'fecha' : 'fechas'}
+                        </span>
+                      )}
+                      <ChevronDown
+                        className={cn(
+                          'h-4 w-4 text-slate-400 transition-transform duration-200',
+                          isOpen && 'rotate-180 text-[#38bdf8]'
+                        )}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={panelId}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pt-2.5">
+                          {card.rounds.length === 0 ? (
+                            <p className="rounded-xl border border-white/10 bg-[#161c2a] px-3 py-2.5 text-xs text-slate-400">
+                              Calendario a confirmar próximamente.
+                            </p>
+                          ) : (
+                            <ul className="space-y-1.5">
+                              {card.rounds.map((round, idx) => (
+                                <li
+                                  key={`${card.id}-r-${round.roundNumber}-${idx}`}
+                                  className="flex items-start justify-between gap-2.5 rounded-xl border border-white/[0.08] bg-[#161c2a]/75 px-3 py-2"
+                                >
+                                  <div className="flex min-w-0 items-start gap-2">
+                                    <span className="mt-0.5 shrink-0 rounded-md bg-[#1d4ed8] px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-white">
+                                      F{round.roundNumber}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-bold leading-snug text-[#F2F2F2]">
+                                        {round.circuit}
+                                      </p>
+                                      {round.notes && (
+                                        <p className="text-[10px] font-semibold text-[#38bdf8]">
+                                          {round.notes}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <span className="shrink-0 text-[11px] font-semibold tabular-nums text-slate-300">
+                                    {round.dateLabel}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                <div className="mt-auto pt-4">
+                  <Link
+                    href={card.ctaHref || '/inscripcion'}
+                    className="btn-shimmer inline-flex w-full items-center justify-center rounded-2xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] px-4 py-3 text-center text-xs font-extrabold uppercase tracking-wide text-white shadow-[0_6px_16px_-6px_rgba(12,35,72,0.45)] transition-transform duration-200 hover:-translate-y-0.5 hover:brightness-110 sm:text-sm"
+                  >
+                    {card.ctaLabel || 'INSCRIBITE A LA NUEVA TEMPORADA'}
+                  </Link>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   );

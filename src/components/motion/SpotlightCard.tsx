@@ -14,7 +14,7 @@ interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className,
-  glowColor = 'rgba(29, 78, 216, 0.08)',
+  glowColor = 'rgba(67, 143, 203, 0.14)',
   hoverLift = true,
 }: SpotlightCardProps) {
   const [coords, setCoords] = useState({ x: 0, y: 0 });

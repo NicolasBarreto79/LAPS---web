@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { FileDown, Menu, X } from 'lucide-react';
 import { LapsCrest } from '@/components/branding/LapsCrest';
 import { useLapsStore } from '@/components/providers/StoreProvider';
 import {
@@ -61,7 +61,10 @@ export function Navbar() {
         )}
       </AnimatePresence>
 
-      <header className="pointer-events-none fixed inset-x-0 top-2.5 z-50 px-3 sm:top-3.5 sm:px-6 lg:px-8">
+      <header
+        data-laps-navbar=""
+        className="pointer-events-none fixed inset-x-0 top-2.5 z-50 px-3 sm:top-3.5 sm:px-6 lg:px-8"
+      >
         <div
           className={cn(
             'pointer-events-auto relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full border px-3.5 backdrop-blur-2xl transition-all duration-300 sm:h-16 sm:px-6',
@@ -315,7 +318,33 @@ export function Navbar() {
               })}
             </nav>
 
-            <div className="mt-4 space-y-2.5 rounded-2xl border border-white/10 bg-white/5 p-3">
+            <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 p-3">
+              <p className="mb-2 text-xs font-bold tracking-wide text-white">
+                Ver reglamento
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={LEAGUE_CONFIG.regulations.amsPdf}
+                  download="Reglamento-LAPS-AMS.pdf"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-xs font-bold text-white transition-colors hover:bg-white/15"
+                >
+                  <FileDown className="h-3.5 w-3.5 shrink-0 text-white/85" aria-hidden="true" />
+                  <span>AMS</span>
+                </a>
+                <a
+                  href={LEAGUE_CONFIG.regulations.c1c2Pdf}
+                  download="Reglamento-LAPS-C1-C2.pdf"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-xs font-bold text-white transition-colors hover:bg-white/15"
+                >
+                  <FileDown className="h-3.5 w-3.5 shrink-0 text-white/85" aria-hidden="true" />
+                  <span>rF</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-3 space-y-2.5 rounded-2xl border border-white/10 bg-white/5 p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={LEAGUE_CONFIG.socials.youtubeC1}

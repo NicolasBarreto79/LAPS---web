@@ -34,7 +34,7 @@ const driverSchema = z.object({
 });
 
 const FIELD_CLASS =
-  'w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+  'w-full rounded-2xl border border-white/15 bg-[#161c2a] px-4 py-3 text-base text-[#F2F2F2] placeholder:text-slate-500 focus:border-[#438FCB] focus:bg-[#1a2233] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:text-sm';
 
 export function InscripcionClient() {
   const { data, refresh } = useLapsStore();
@@ -229,10 +229,10 @@ export function InscripcionClient() {
               className={cn(
                 'flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-2.5 text-center text-[11px] leading-tight sm:flex-row sm:gap-2.5 sm:px-3.5 sm:py-3 sm:text-left sm:text-sm',
                 active
-                  ? 'border-[#1d4ed8]/25 bg-[#1d4ed8]/10 text-[#0c2348]'
+                  ? 'border-[#438FCB]/40 bg-[#438FCB]/15 text-[#F2F2F2]'
                   : done
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-slate-200 bg-white text-slate-500'
+                    ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-300'
+                    : 'border-white/10 bg-[#111622] text-slate-400'
               )}
             >
               <span
@@ -242,7 +242,7 @@ export function InscripcionClient() {
                     ? 'bg-[#1d4ed8] text-white'
                     : done
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-200 text-slate-600'
+                      : 'bg-white/10 text-slate-300'
                 )}
               >
                 {done ? <Check className="h-3.5 w-3.5" /> : item.n}
@@ -291,15 +291,15 @@ export function InscripcionClient() {
                         className={cn(
                           'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
                           active
-                            ? 'border-[#1d4ed8] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
-                            : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                            ? 'border-[#438FCB] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
+                            : 'border-white/15 bg-[#161c2a] text-[#F2F2F2] hover:bg-[#1d2536]'
                         )}
                       >
                         <span className="text-sm font-extrabold">{opt.label}</span>
                         <span
                           className={cn(
                             'text-[11px]',
-                            active ? 'text-white/80' : 'text-slate-500'
+                            active ? 'text-white/80' : 'text-slate-400'
                           )}
                         >
                           {opt.desc}
@@ -332,15 +332,15 @@ export function InscripcionClient() {
                           className={cn(
                             'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
                             active
-                              ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white shadow-sm'
-                              : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                              ? 'border-[#438FCB] bg-[#1d4ed8] text-white shadow-sm'
+                              : 'border-white/15 bg-[#161c2a] text-[#F2F2F2] hover:bg-[#1d2536]'
                           )}
                         >
                           <span className="text-sm font-extrabold">{cls.label}</span>
                           <span
                             className={cn(
                               'text-[11px]',
-                              active ? 'text-white/80' : 'text-slate-500'
+                              active ? 'text-white/80' : 'text-slate-400'
                             )}
                           >
                             {cls.desc}
@@ -358,22 +358,22 @@ export function InscripcionClient() {
                   Campeonato habilitado
                 </label>
                 {matchingChampionships.length === 0 ? (
-                  <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+                  <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
                     No hay campeonatos habilitados para inscripción en{' '}
                     {simulator === 'rFactor' ? `rFactor (${rfactorClass})` : 'AMS'} actualmente.
                   </div>
                 ) : matchingChampionships.length === 1 ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#1d4ed8]/25 bg-sky-50/70 px-4 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#438FCB]/30 bg-[#438FCB]/15 px-4 py-3">
                     <div>
-                      <p className="text-sm font-bold text-[#0c2348]">
+                      <p className="text-sm font-bold text-[#F2F2F2]">
                         {matchingChampionships[0].seasonCode} — {matchingChampionships[0].name}
                       </p>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-slate-300">
                         {matchingChampionships[0].simulator} · {matchingChampionships[0].raceClass} ·{' '}
                         {matchingChampionships[0].raceDay}
                       </p>
                     </div>
-                    <span className="text-sm font-extrabold tabular-nums text-[#0c2348]">
+                    <span className="text-sm font-extrabold tabular-nums text-[#E3CD08]">
                       {formatArs(matchingChampionships[0].entryFeeArs)}
                     </span>
                   </div>
@@ -461,15 +461,15 @@ export function InscripcionClient() {
                     className={cn(
                       'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
                       skinChoice === 'league_extra'
-                        ? 'border-[#1d4ed8] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
-                        : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                        ? 'border-[#438FCB] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
+                        : 'border-white/15 bg-[#161c2a] text-[#F2F2F2] hover:bg-[#1d2536]'
                     )}
                   >
                     <span className="text-sm font-extrabold">Skin extra de la liga</span>
                     <span
                       className={cn(
                         'mt-0.5 text-[11px]',
-                        skinChoice === 'league_extra' ? 'text-white/80' : 'text-slate-500'
+                        skinChoice === 'league_extra' ? 'text-white/80' : 'text-slate-400'
                       )}
                     >
                       Usás uno de los diseños ya incluidos en el mod.
@@ -482,15 +482,15 @@ export function InscripcionClient() {
                     className={cn(
                       'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
                       skinChoice === 'custom_skin'
-                        ? 'border-[#1d4ed8] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
-                        : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100'
+                        ? 'border-[#438FCB] bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white shadow-sm'
+                        : 'border-white/15 bg-[#161c2a] text-[#F2F2F2] hover:bg-[#1d2536]'
                     )}
                   >
                     <span className="text-sm font-extrabold">Skin personalizado</span>
                     <span
                       className={cn(
                         'mt-0.5 text-[11px]',
-                        skinChoice === 'custom_skin' ? 'text-white/80' : 'text-slate-500'
+                        skinChoice === 'custom_skin' ? 'text-white/80' : 'text-slate-400'
                       )}
                     >
                       Te enviamos los templates al correo para pintar tu auto.
@@ -499,7 +499,7 @@ export function InscripcionClient() {
                 </div>
 
                 {skinChoice === 'custom_skin' && (
-                  <p className="mt-2.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-medium text-[#0c2348]">
+                  <p className="mt-2.5 rounded-xl border border-[#438FCB]/30 bg-[#438FCB]/15 px-3.5 py-2.5 text-xs font-medium text-sky-100">
                     Al confirmar tu inscripción te enviaremos los templates de pintura a tu correo
                     ({email.trim() || 'el email que ingreses arriba'}) para que realices el diseño.
                   </p>
@@ -508,15 +508,15 @@ export function InscripcionClient() {
             </div>
 
             {formError && (
-              <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+              <p className="mt-5 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
                 {formError}
               </p>
             )}
 
-            <div className="mt-7 flex flex-col items-stretch justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+            <div className="mt-7 flex flex-col items-stretch justify-between gap-4 rounded-2xl border border-white/10 bg-[#161c2a] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
               <div>
-                <span className="block text-xs text-slate-500">Arancel por transferencia</span>
-                <span className="text-2xl font-bold tabular-nums text-[#0c2348]">
+                <span className="block text-xs text-slate-400">Arancel por transferencia</span>
+                <span className="text-2xl font-bold tabular-nums text-[#E3CD08]">
                   {selectedChamp ? formatArs(selectedChamp.entryFeeArs) : '—'}
                 </span>
               </div>
@@ -553,63 +553,63 @@ export function InscripcionClient() {
                   cargá el comprobante.
                 </p>
               </div>
-              <span className="inline-flex items-center rounded-xl border border-[#1d4ed8]/20 bg-[#1d4ed8]/10 px-3.5 py-1.5 text-xs font-semibold text-[#0c2348]">
+              <span className="inline-flex items-center rounded-xl border border-[#438FCB]/30 bg-[#438FCB]/15 px-3.5 py-1.5 text-xs font-semibold text-[#7cc4fa]">
                 Solo Transferencia
               </span>
             </div>
 
             {/* Datos bancarios copiables */}
-            <div className="mt-6 space-y-4 rounded-3xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+            <div className="mt-6 space-y-4 rounded-3xl border border-white/10 bg-[#161c2a] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
                 <div>
-                  <span className="block text-xs text-slate-500">Monto exacto a transferir</span>
-                  <span className="text-2xl font-bold tabular-nums text-[#0c2348] sm:text-3xl">
+                  <span className="block text-xs text-slate-400">Monto exacto a transferir</span>
+                  <span className="text-2xl font-bold tabular-nums text-[#E3CD08] sm:text-3xl">
                     {formatArs(selectedChamp.entryFeeArs)}
                   </span>
                 </div>
                 <div className="text-left sm:text-right">
-                  <span className="block text-xs text-slate-500">Banco / Titular</span>
-                  <span className="block text-sm font-semibold text-slate-900">
+                  <span className="block text-xs text-slate-400">Banco / Titular</span>
+                  <span className="block text-sm font-semibold text-[#F2F2F2]">
                     {bankName}
                   </span>
-                  <span className="text-xs text-slate-600">
+                  <span className="text-xs text-slate-300">
                     {bankHolder}
                   </span>
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:gap-2">
+                <div className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#111622] p-3.5 shadow-sm sm:flex-row sm:items-center sm:gap-2">
                   <div className="min-w-0 w-full sm:w-auto">
-                    <span className="block text-[10px] uppercase tracking-wider text-slate-500">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-400">
                       Alias
                     </span>
-                    <span className="block break-all text-xs font-bold text-slate-900 sm:text-sm">
+                    <span className="block break-all text-xs font-bold text-[#F2F2F2] sm:text-sm">
                       {bankAlias}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy(bankAlias, 'alias')}
-                    className="inline-flex shrink-0 items-center rounded-xl bg-[#1d4ed8]/10 px-3 py-1.5 text-xs font-semibold text-[#1d4ed8] transition-colors hover:bg-[#1d4ed8] hover:text-white"
+                    className="inline-flex shrink-0 items-center rounded-xl bg-[#438FCB]/20 px-3 py-1.5 text-xs font-semibold text-[#7cc4fa] transition-colors hover:bg-[#438FCB] hover:text-white"
                   >
                     {copiedField === 'alias' ? 'Copiado' : 'Copiar'}
                   </button>
                 </div>
 
-                <div className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:gap-2">
+                <div className="flex flex-col items-start justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#111622] p-3.5 shadow-sm sm:flex-row sm:items-center sm:gap-2">
                   <div className="min-w-0 w-full sm:w-auto">
-                    <span className="block text-[10px] uppercase tracking-wider text-slate-500">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-400">
                       CBU
                     </span>
-                    <span className="block break-all text-xs font-bold tabular-nums text-slate-900 sm:text-sm">
+                    <span className="block break-all text-xs font-bold tabular-nums text-[#F2F2F2] sm:text-sm">
                       {bankCbu}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy(bankCbu, 'cbu')}
-                    className="inline-flex shrink-0 items-center rounded-xl bg-[#1d4ed8]/10 px-3 py-1.5 text-xs font-semibold text-[#1d4ed8] transition-colors hover:bg-[#1d4ed8] hover:text-white"
+                    className="inline-flex shrink-0 items-center rounded-xl bg-[#438FCB]/20 px-3 py-1.5 text-xs font-semibold text-[#7cc4fa] transition-colors hover:bg-[#438FCB] hover:text-white"
                   >
                     {copiedField === 'cbu' ? 'Copiado' : 'Copiar'}
                   </button>
@@ -620,15 +620,15 @@ export function InscripcionClient() {
             {/* Subida de comprobante y referencia */}
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300">
                   Subir comprobante (PNG, JPG, WEBP o PDF · máx. 5 MB)
                 </label>
-                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition-all hover:border-[#1d4ed8] hover:bg-sky-50/50">
-                  <FileUp className="h-6 w-6 text-[#1d4ed8]" />
-                  <span className="mt-2 text-xs font-medium text-slate-900">
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-[#161c2a] px-4 py-6 text-center transition-all hover:border-[#438FCB] hover:bg-[#438FCB]/10">
+                  <FileUp className="h-6 w-6 text-[#38bdf8]" />
+                  <span className="mt-2 text-xs font-medium text-[#F2F2F2]">
                     {receiptFile ? receiptFile.name : 'Seleccionar archivo del comprobante'}
                   </span>
-                  <span className="mt-1 text-[11px] text-slate-500">
+                  <span className="mt-1 text-[11px] text-slate-400">
                     Opcional si ingresás la referencia bancaria
                   </span>
                   <input
@@ -658,16 +658,16 @@ export function InscripcionClient() {
             </div>
 
             {formError && (
-              <p className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+              <p className="mt-5 rounded-2xl border border-red-400/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-200">
                 {formError}
               </p>
             )}
 
-            <div className="mt-7 flex flex-col-reverse items-stretch justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+            <div className="mt-7 flex flex-col-reverse items-stretch justify-between gap-3 rounded-2xl border border-white/10 bg-[#161c2a] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-100"
+                className="inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-[#F2F2F2] shadow-sm hover:bg-white/10"
               >
                 Volver
               </button>
@@ -696,78 +696,78 @@ export function InscripcionClient() {
               <div className="flex items-center gap-3.5">
                 <LapsCrest size="md" />
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                  <h2 className="text-xl font-bold text-[#F2F2F2] sm:text-2xl">
                     Comprobante Digital Generado
                   </h2>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-400">
                     Enviá este comprobante por WhatsApp para agilizar la validación.
                   </p>
                 </div>
               </div>
 
-              <span className="rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1 text-xs font-semibold text-amber-800">
+              <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-3.5 py-1 text-xs font-semibold text-amber-200">
                 Pendiente de revisión
               </span>
             </div>
 
-            <div className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+            <div className="flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-white/10 bg-[#161c2a] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
               <div className="min-w-0">
-                <span className="block text-[11px] uppercase tracking-widest text-slate-500">
+                <span className="block text-[11px] uppercase tracking-widest text-slate-400">
                   Código Único de Inscripción
                 </span>
-                <span className="block break-all text-lg font-bold tracking-wider tabular-nums text-[#0c2348] sm:text-2xl">
+                <span className="block break-all text-lg font-bold tracking-wider tabular-nums text-[#E3CD08] sm:text-2xl">
                   {confirmed.receiptCode}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(confirmed.receiptCode, 'code')}
-                className="inline-flex w-full items-center justify-center rounded-xl bg-[#1d4ed8]/10 px-3.5 py-2 text-xs font-semibold text-[#1d4ed8] transition-colors hover:bg-[#1d4ed8] hover:text-white sm:w-auto"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#438FCB]/20 px-3.5 py-2 text-xs font-semibold text-[#7cc4fa] transition-colors hover:bg-[#438FCB] hover:text-white sm:w-auto"
               >
                 {copiedField === 'code' ? 'Código copiado' : 'Copiar código'}
               </button>
             </div>
 
             <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs text-slate-500">Piloto</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{confirmed.pilotName}</dd>
+              <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
+                <dt className="text-xs text-slate-400">Piloto</dt>
+                <dd className="mt-0.5 font-semibold text-[#F2F2F2]">{confirmed.pilotName}</dd>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs text-slate-500">Campeonato</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">
+              <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
+                <dt className="text-xs text-slate-400">Campeonato</dt>
+                <dd className="mt-0.5 font-semibold text-[#F2F2F2]">
                   {confirmed.championshipName}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs text-slate-500">Plataforma / Clase</dt>
-                <dd className="mt-0.5 font-medium text-slate-900">
+              <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
+                <dt className="text-xs text-slate-400">Plataforma / Clase</dt>
+                <dd className="mt-0.5 font-medium text-[#F2F2F2]">
                   {confirmed.simulator} · {confirmed.raceClass}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs text-slate-500">Número de auto</dt>
-                <dd className="mt-0.5 font-semibold tabular-nums text-[#1d4ed8]">
+              <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
+                <dt className="text-xs text-slate-400">Número de auto</dt>
+                <dd className="mt-0.5 font-semibold tabular-nums text-[#38bdf8]">
                   {confirmed.carNumber > 0 ? `#${confirmed.carNumber}` : 'Sin especificar'}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs text-slate-500">Skin elegido</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">
+              <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
+                <dt className="text-xs text-slate-400">Skin elegido</dt>
+                <dd className="mt-0.5 font-semibold text-[#F2F2F2]">
                   {confirmed.skinChoice === 'custom_skin'
                     ? 'Skin personalizado'
                     : 'Skin extra de la liga'}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs text-slate-500">Método y Monto</dt>
-                <dd className="mt-0.5 font-semibold tabular-nums text-[#0c2348]">
+              <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
+                <dt className="text-xs text-slate-400">Método y Monto</dt>
+                <dd className="mt-0.5 font-semibold tabular-nums text-[#E3CD08]">
                   Transferencia Bancaria · {formatArs(confirmed.amountArs)}
                 </dd>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
-                <dt className="text-xs text-slate-500">Fecha de emisión</dt>
-                <dd className="mt-0.5 text-xs tabular-nums text-slate-900">
+              <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4 sm:col-span-2">
+                <dt className="text-xs text-slate-400">Fecha de emisión</dt>
+                <dd className="mt-0.5 text-xs tabular-nums text-slate-200">
                   {formatDateAr(confirmed.createdAt, true)} hs
                 </dd>
               </div>
@@ -775,9 +775,9 @@ export function InscripcionClient() {
 
             {/* Aviso de templates para Skin personalizado */}
             {confirmed.skinChoice === 'custom_skin' && (
-              <div className="mt-5 space-y-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-xs text-[#0c2348]">
+              <div className="mt-5 space-y-3 rounded-2xl border border-[#438FCB]/30 bg-[#438FCB]/15 p-4 text-xs text-sky-100">
                 <p className="font-bold">Templates de pintura — Skin personalizado</p>
-                <p className="text-slate-700">
+                <p className="text-slate-200">
                   {templateResult?.sent
                     ? `Enviamos los templates de pintura a ${confirmed.email}.`
                     : templateResult?.message ||
@@ -788,7 +788,7 @@ export function InscripcionClient() {
                     href={platformTemplateUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center rounded-xl bg-[#0c2348] px-4 py-2 text-xs font-bold text-white hover:brightness-110"
+                    className="inline-flex items-center rounded-xl bg-[#1d4ed8] px-4 py-2 text-xs font-bold text-white hover:brightness-110"
                   >
                     Descargar templates de pintura
                   </a>
@@ -797,12 +797,12 @@ export function InscripcionClient() {
             )}
 
             {submitWarning && (
-              <p className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+              <p className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
                 {submitWarning}
               </p>
             )}
 
-            <div className="mt-7 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+            <div className="mt-7 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-white/10 bg-[#161c2a] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
               <a
                 href={buildWhatsAppReceiptUrl(confirmed)}
                 target="_blank"
@@ -814,7 +814,7 @@ export function InscripcionClient() {
               </a>
               <Link
                 href="/campeonatos"
-                className="inline-flex w-full items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-100 sm:w-auto"
+                className="inline-flex w-full items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-semibold text-[#F2F2F2] shadow-sm hover:bg-white/10 sm:w-auto"
               >
                 Volver a Campeonatos
               </Link>

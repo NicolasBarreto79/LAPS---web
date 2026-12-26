@@ -22,7 +22,7 @@ function CountdownPill({ value, label }: { value: string; label: string }) {
           </motion.span>
         </AnimatePresence>
       </div>
-      <span className="text-[11px] font-semibold text-slate-700 sm:text-xs">{label}</span>
+      <span className="text-[11px] font-semibold text-slate-300 sm:text-xs">{label}</span>
     </div>
   );
 }
@@ -53,7 +53,7 @@ export function NextRaceCountdown() {
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white bg-gradient-to-br from-white via-slate-50 to-sky-50/60 p-5 shadow-[0_14px_36px_-16px_rgba(15,23,42,0.12)] sm:rounded-3xl sm:p-8"
+      className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131926] via-[#101520] to-[#0c1628] p-5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)] sm:rounded-3xl sm:p-8"
     >
       {/* Textura y destellos radiales suaves */}
       <div
@@ -67,11 +67,11 @@ export function NextRaceCountdown() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#0099cc]/10 blur-[85px]"
+        className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[#438FCB]/15 blur-[85px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 -left-14 h-48 w-48 rounded-full bg-[#1d4ed8]/10 blur-[85px]"
+        className="pointer-events-none absolute -bottom-16 -left-14 h-48 w-48 rounded-full bg-[#1d4ed8]/15 blur-[85px]"
       />
 
       {/* Franja superior estilo motorsport: Logo + LA PROXIMA: [DD][MM][AA] */}
@@ -109,7 +109,7 @@ export function NextRaceCountdown() {
       </div>
 
       {/* Pie dinamico con dia, hora y categoria */}
-      <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/70 bg-slate-100 px-3.5 py-2.5 text-[11px] font-medium text-slate-800 sm:mt-5 sm:px-4 sm:text-xs">
+      <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[11px] font-medium text-slate-200 sm:mt-5 sm:px-4 sm:text-xs">
         <span>
           {state
             ? state.isLive
@@ -117,7 +117,7 @@ export function NextRaceCountdown() {
               : `${state.dayName} · ${state.classLabel} (${state.simulator})`
             : 'Cargando cronograma...'}
         </span>
-        <span className="font-bold tabular-nums text-[#0c2348]">
+        <span className="font-bold tabular-nums text-[#E3CD08]">
           {state?.isLive ? 'Termina 00:00 hs' : '22:00 a 00:00 hs'}
         </span>
       </div>

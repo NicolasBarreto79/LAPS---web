@@ -31,10 +31,10 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-      <h2 className="border-l-4 border-[#1d4ed8] pl-3 text-base font-bold tracking-tight text-slate-900 sm:text-xl">
+      <h2 className="border-l-4 border-[#438FCB] pl-3 text-base font-bold tracking-tight text-[#F2F2F2] sm:text-xl">
         {title}
       </h2>
-      <span className="rounded-full border border-slate-200 bg-slate-100 px-3 py-0.5 text-xs font-bold tabular-nums text-slate-700">
+      <span className="rounded-full border border-white/10 bg-[#111622] px-3 py-0.5 text-xs font-bold tabular-nums text-slate-300">
         {count} {count === 1 ? 'registro' : 'registros'}
       </span>
     </div>
@@ -71,7 +71,7 @@ function ChampionsTableSection({
     <section>
       <SectionHeading title={title} count={sortedRows.length} />
       <div className="surface-panel overflow-hidden rounded-3xl">
-        <div className="flex items-center justify-end bg-slate-50 px-4 pt-2 text-[11px] text-slate-500 md:hidden">
+        <div className="flex items-center justify-end bg-[#161c2a] px-4 pt-2 text-[11px] text-slate-400 md:hidden">
           Deslizá horizontalmente para ver la tabla completa
         </div>
         <div className="max-h-[440px] overflow-auto">
@@ -114,7 +114,7 @@ function ChampionsTableSection({
                 <tr>
                   <td
                     colSpan={showThird ? 5 : 4}
-                    className="px-5 py-8 text-center text-slate-500"
+                    className="px-5 py-8 text-center text-slate-400"
                   >
                     {hasQuery
                       ? 'No hay registros para la búsqueda.'
@@ -125,22 +125,22 @@ function ChampionsTableSection({
                 sortedRows.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-slate-100 last:border-b-0 odd:bg-white even:bg-slate-50/70 transition-colors hover:bg-sky-50/70"
+                    className="border-b border-white/[0.07] last:border-b-0 odd:bg-[#111622] even:bg-[#151b28] transition-colors hover:bg-[#438FCB]/10"
                   >
-                    <td className="px-3 py-2.5 font-bold tabular-nums text-[#1d4ed8] sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 font-bold tabular-nums text-[#38bdf8] sm:px-5 sm:py-3">
                       {row.seasonLabel}
                     </td>
-                    <td className="px-3 py-2.5 tabular-nums text-slate-500 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 tabular-nums text-slate-400 sm:px-5 sm:py-3">
                       {row.year > 0 ? row.year : '—'}
                     </td>
-                    <td className="px-3 py-2.5 text-sm font-semibold text-slate-900 sm:px-5 sm:py-3 sm:text-base">
+                    <td className="px-3 py-2.5 text-sm font-semibold text-[#F2F2F2] sm:px-5 sm:py-3 sm:text-base">
                       {row.championName}
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 text-slate-300 sm:px-5 sm:py-3">
                       {row.runnerUpName || '—'}
                     </td>
                     {showThird && (
-                      <td className="px-3 py-2.5 text-slate-500 sm:px-5 sm:py-3">
+                      <td className="px-3 py-2.5 text-slate-400 sm:px-5 sm:py-3">
                         {row.thirdPlaceName ?? '—'}
                       </td>
                     )}
@@ -181,7 +181,7 @@ function WinsTableSection({
     <section>
       <SectionHeading title="MÁXIMOS GANADORES HISTÓRICOS" count={sortedRows.length} />
       <div className="surface-panel overflow-hidden rounded-3xl">
-        <div className="flex items-center justify-end bg-slate-50 px-4 pt-2 text-[11px] text-slate-500 md:hidden">
+        <div className="flex items-center justify-end bg-[#161c2a] px-4 pt-2 text-[11px] text-slate-400 md:hidden">
           Deslizá horizontalmente para ver la tabla completa
         </div>
         <div className="max-h-[440px] overflow-auto">
@@ -246,7 +246,7 @@ function WinsTableSection({
             <tbody>
               {sortedRows.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={7} className="px-5 py-8 text-center text-slate-400">
                     {hasQuery
                       ? 'No hay registros para la búsqueda.'
                       : 'No hay registros cargados.'}
@@ -256,21 +256,21 @@ function WinsTableSection({
                 sortedRows.map((row, idx) => (
                   <tr
                     key={row.id}
-                    className="border-b border-slate-100 last:border-b-0 odd:bg-white even:bg-slate-50/70 transition-colors hover:bg-sky-50/70"
+                    className="border-b border-white/[0.07] last:border-b-0 odd:bg-[#111622] even:bg-[#151b28] transition-colors hover:bg-[#438FCB]/10"
                   >
-                    <td className="px-3 py-2.5 tabular-nums text-slate-500 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 tabular-nums text-slate-400 sm:px-5 sm:py-3">
                       {idx + 1}
                     </td>
-                    <td className="px-3 py-2.5 text-sm font-semibold text-slate-900 sm:px-5 sm:py-3 sm:text-base">
+                    <td className="px-3 py-2.5 text-sm font-semibold text-[#F2F2F2] sm:px-5 sm:py-3 sm:text-base">
                       {row.pilotName}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-xs tabular-nums text-slate-500 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 text-center text-xs tabular-nums text-slate-400 sm:px-5 sm:py-3">
                       {row.activeSinceSeason}
                     </td>
                     <td
                       className={cn(
                         'px-3 py-2.5 text-right tabular-nums sm:px-5 sm:py-3',
-                        raceClass === 'C1' ? 'font-bold text-[#1d4ed8]' : 'text-slate-700'
+                        raceClass === 'C1' ? 'font-bold text-[#38bdf8]' : 'text-slate-300'
                       )}
                     >
                       {row.winsC1}
@@ -278,15 +278,15 @@ function WinsTableSection({
                     <td
                       className={cn(
                         'px-3 py-2.5 text-right tabular-nums sm:px-5 sm:py-3',
-                        raceClass === 'C2' ? 'font-bold text-[#1d4ed8]' : 'text-slate-700'
+                        raceClass === 'C2' ? 'font-bold text-[#38bdf8]' : 'text-slate-300'
                       )}
                     >
                       {row.winsC2}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3">
                       {row.winsAms}
                     </td>
-                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#0c2348] sm:px-5 sm:py-3 sm:text-base">
+                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#E3CD08] sm:px-5 sm:py-3 sm:text-base">
                       {row.totalWins}
                     </td>
                   </tr>
@@ -325,7 +325,7 @@ function TitlesTableSection({
     <section>
       <SectionHeading title="MÁXIMOS TÍTULOS HISTÓRICOS" count={sortedRows.length} />
       <div className="surface-panel overflow-hidden rounded-3xl">
-        <div className="flex items-center justify-end bg-slate-50 px-4 pt-2 text-[11px] text-slate-500 md:hidden">
+        <div className="flex items-center justify-end bg-[#161c2a] px-4 pt-2 text-[11px] text-slate-400 md:hidden">
           Deslizá horizontalmente para ver la tabla completa
         </div>
         <div className="max-h-[440px] overflow-auto">
@@ -383,7 +383,7 @@ function TitlesTableSection({
             <tbody>
               {sortedRows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-5 py-8 text-center text-slate-400">
                     {hasQuery
                       ? 'No hay registros para la búsqueda.'
                       : 'No hay registros cargados.'}
@@ -393,27 +393,27 @@ function TitlesTableSection({
                 sortedRows.map((row, idx) => (
                   <tr
                     key={row.id}
-                    className="border-b border-slate-100 last:border-b-0 odd:bg-white even:bg-slate-50/70 transition-colors hover:bg-sky-50/70"
+                    className="border-b border-white/[0.07] last:border-b-0 odd:bg-[#111622] even:bg-[#151b28] transition-colors hover:bg-[#438FCB]/10"
                   >
-                    <td className="px-3 py-2.5 tabular-nums text-slate-500 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 tabular-nums text-slate-400 sm:px-5 sm:py-3">
                       {idx + 1}
                     </td>
-                    <td className="px-3 py-2.5 text-sm font-semibold text-slate-900 sm:px-5 sm:py-3 sm:text-base">
+                    <td className="px-3 py-2.5 text-sm font-semibold text-[#F2F2F2] sm:px-5 sm:py-3 sm:text-base">
                       {row.pilotName}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3">
                       {row.titlesTp}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3">
                       {row.titlesRoc}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3">
                       {row.titlesSilver}
                     </td>
                     <td
                       className={cn(
                         'px-3 py-2.5 text-right text-sm font-bold tabular-nums sm:px-5 sm:py-3 sm:text-base',
-                        row.totalTitles > 0 ? 'text-[#0c2348]' : 'text-slate-400'
+                        row.totalTitles > 0 ? 'text-[#E3CD08]' : 'text-slate-500'
                       )}
                     >
                       {row.totalTitles}
@@ -463,7 +463,7 @@ function AppearancesTableSection({
     <section>
       <SectionHeading title="MÁXIMAS PRESENCIAS HISTÓRICAS" count={sortedRows.length} />
       <div className="surface-panel overflow-hidden rounded-3xl">
-        <div className="flex items-center justify-end bg-slate-50 px-4 pt-2 text-[11px] text-slate-500 md:hidden">
+        <div className="flex items-center justify-end bg-[#161c2a] px-4 pt-2 text-[11px] text-slate-400 md:hidden">
           Deslizá horizontalmente para ver la tabla completa
         </div>
         <div className="max-h-[440px] overflow-auto">
@@ -528,7 +528,7 @@ function AppearancesTableSection({
             <tbody>
               {sortedRows.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan={7} className="px-5 py-8 text-center text-slate-400">
                     {hasQuery
                       ? 'No hay registros para la búsqueda.'
                       : 'No hay registros cargados.'}
@@ -538,21 +538,21 @@ function AppearancesTableSection({
                 sortedRows.map((row, idx) => (
                   <tr
                     key={row.id}
-                    className="border-b border-slate-100 last:border-b-0 odd:bg-white even:bg-slate-50/70 transition-colors hover:bg-sky-50/70"
+                    className="border-b border-white/[0.07] last:border-b-0 odd:bg-[#111622] even:bg-[#151b28] transition-colors hover:bg-[#438FCB]/10"
                   >
-                    <td className="px-3 py-2.5 tabular-nums text-slate-500 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 tabular-nums text-slate-400 sm:px-5 sm:py-3">
                       {idx + 1}
                     </td>
-                    <td className="px-3 py-2.5 text-sm font-semibold text-slate-900 sm:px-5 sm:py-3 sm:text-base">
+                    <td className="px-3 py-2.5 text-sm font-semibold text-[#F2F2F2] sm:px-5 sm:py-3 sm:text-base">
                       {row.pilotName}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-xs tabular-nums text-slate-500 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 text-center text-xs tabular-nums text-slate-400 sm:px-5 sm:py-3">
                       {row.activeSinceSeason}
                     </td>
                     <td
                       className={cn(
                         'px-3 py-2.5 text-right tabular-nums sm:px-5 sm:py-3',
-                        raceClass === 'C1' ? 'font-bold text-[#1d4ed8]' : 'text-slate-700'
+                        raceClass === 'C1' ? 'font-bold text-[#38bdf8]' : 'text-slate-300'
                       )}
                     >
                       {row.appearancesC1 ?? 0}
@@ -560,15 +560,15 @@ function AppearancesTableSection({
                     <td
                       className={cn(
                         'px-3 py-2.5 text-right tabular-nums sm:px-5 sm:py-3',
-                        raceClass === 'C2' ? 'font-bold text-[#1d4ed8]' : 'text-slate-700'
+                        raceClass === 'C2' ? 'font-bold text-[#38bdf8]' : 'text-slate-300'
                       )}
                     >
                       {row.appearancesC2 ?? 0}
                     </td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-700 sm:px-5 sm:py-3">
+                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3">
                       {row.appearancesAms ?? 0}
                     </td>
-                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#0c2348] sm:px-5 sm:py-3 sm:text-base">
+                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#E3CD08] sm:px-5 sm:py-3 sm:text-base">
                       {row.totalAppearances ?? 0}
                     </td>
                   </tr>
@@ -665,7 +665,7 @@ export function EstadisticasClient() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar piloto, temporada (ej. T42) o año..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-base text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm"
+            className="w-full rounded-2xl border border-white/15 bg-[#111622] py-2.5 pl-10 pr-4 text-base text-[#F2F2F2] shadow-sm placeholder:text-slate-500 focus:border-[#438FCB] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:text-sm"
           />
         </div>
       </div>
