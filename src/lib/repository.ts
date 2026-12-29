@@ -304,24 +304,54 @@ export function getSeedSnapshot(): LapsStoreSnapshot {
   };
 }
 
-let pendingServerSync: Promise<void> | null = null;
+type ServerSyncResult = { ok: boolean; error?: string };
 
-function syncSnapshotToServer(snapshot: LapsStoreSnapshot): Promise<void> {
+let memoryStoreCache: LapsStoreSnapshot | null = null;
+let lastServerSyncResult: ServerSyncResult = { ok: true };
+let pendingServerSync: Promise<ServerSyncResult> | null = null;
+
+function syncSnapshotToServer(snapshot: LapsStoreSnapshot): Promise<ServerSyncResult> {
   if (typeof window === 'undefined' || isSupabaseConfigured()) {
-    return Promise.resolve();
+    const res: ServerSyncResult = { ok: true };
+    lastServerSyncResult = res;
+    return Promise.resolve(res);
   }
   const job = fetch('/api/store', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(snapshot),
   })
-    .then(() => undefined)
-    .catch(() => undefined)
+    .then(async (res): Promise<ServerSyncResult> => {
+      if (res.ok) return { ok: true };
+      let errorMsg = `No se pudo guardar en el servidor (HTTP ${res.status}).`;
+      try {
+        const payload = (await res.json()) as { error?: string };
+        if (payload?.error) errorMsg = payload.error;
+      } catch {
+        // Usar mensaje HTTP por defecto
+      }
+      return { ok: false, error: errorMsg };
+    })
+    .catch((): ServerSyncResult => ({
+      ok: false,
+      error: 'Error de conexión al guardar en el servidor.',
+    }))
+    .then((result) => {
+      lastServerSyncResult = result;
+      return result;
+    })
     .finally(() => {
       if (pendingServerSync === job) pendingServerSync = null;
     });
   pendingServerSync = job;
   return job;
+}
+
+export async function waitForServerSync(): Promise<ServerSyncResult> {
+  if (pendingServerSync) {
+    return pendingServerSync;
+  }
+  return lastServerSyncResult;
 }
 
 export async function syncLocalStoreToServerIfEmpty(): Promise<void> {
@@ -509,24 +539,36 @@ export function hydrateStoreSnapshot(parsed: Partial<LapsStoreSnapshot>): LapsSt
 
 export function loadLocalStore(): LapsStoreSnapshot {
   if (typeof window === 'undefined') return getSeedSnapshot();
+  if (memoryStoreCache) {
+    return structuredClone(memoryStoreCache);
+  }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getSeedSnapshot();
+    if (!raw) {
+      const seed = getSeedSnapshot();
+      memoryStoreCache = seed;
+      return structuredClone(seed);
+    }
     const parsed = JSON.parse(raw) as Partial<LapsStoreSnapshot>;
-    return hydrateStoreSnapshot(parsed);
+    const hydrated = hydrateStoreSnapshot(parsed);
+    memoryStoreCache = hydrated;
+    return structuredClone(hydrated);
   } catch {
-    return getSeedSnapshot();
+    const seed = getSeedSnapshot();
+    memoryStoreCache = seed;
+    return structuredClone(seed);
   }
 }
 
 export function saveLocalStore(snapshot: LapsStoreSnapshot): boolean {
   if (typeof window === 'undefined') return false;
+  memoryStoreCache = structuredClone(snapshot);
   let localSaved = false;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
     localSaved = true;
   } catch {
-    // Si el almacenamiento local está lleno (ej. imagen grande), igual sincronizamos al servidor
+    // Si el almacenamiento local está lleno (ej. imagen grande), igual mantenemos memoryStoreCache y sincronizamos al servidor
     localSaved = false;
   }
   void syncSnapshotToServer(snapshot);
@@ -536,6 +578,7 @@ export function saveLocalStore(snapshot: LapsStoreSnapshot): boolean {
 export function resetLocalStore(): LapsStoreSnapshot {
   const fresh = getSeedSnapshot();
   if (typeof window !== 'undefined') {
+    memoryStoreCache = structuredClone(fresh);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
     } catch {
@@ -563,10 +606,11 @@ export async function fetchStoreData(): Promise<LapsStoreSnapshot> {
           };
           if (payload.exists && payload.snapshot) {
             const hydrated = hydrateStoreSnapshot(payload.snapshot);
+            memoryStoreCache = hydrated;
             try {
               window.localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated));
             } catch {
-              // Si el celular tiene menos cuota de localStorage, igual devolvemos el snapshot del servidor
+              // Si el navegador excede cuota de localStorage, igual devolvemos el snapshot del servidor y queda en memoryStoreCache
             }
             return hydrated;
           }
@@ -576,12 +620,13 @@ export async function fetchStoreData(): Promise<LapsStoreSnapshot> {
             const localHydrated = hydrateStoreSnapshot(
               JSON.parse(raw) as Partial<LapsStoreSnapshot>
             );
+            memoryStoreCache = localHydrated;
             void syncSnapshotToServer(localHydrated);
             return localHydrated;
           }
         }
       } catch {
-        // Fallback a localStorage si el endpoint no responde
+        // Fallback a memoria/localStorage si el endpoint no responde
       }
     }
     return loadLocalStore();
@@ -963,7 +1008,10 @@ export async function updateRegistrationStatus(
 export async function upsertChampionship(champ: Championship): Promise<Championship> {
   const normalized: Championship = {
     ...champ,
-    slug: champ.slug || slugify(`${champ.name}-${champ.seasonCode}`),
+    slug:
+      champ.slug ||
+      slugify(champ.seasonCode ? `${champ.name}-${champ.seasonCode}` : champ.name) ||
+      `champ-${Date.now().toString(36)}`,
   };
 
   if (isSupabaseConfigured()) {
@@ -1023,6 +1071,10 @@ export async function upsertChampionship(champ: Championship): Promise<Champions
     ? store.championships.map((c) => (c.id === merged.id ? merged : c))
     : [merged, ...store.championships];
   saveLocalStore(store);
+  const sync = await waitForServerSync();
+  if (!sync.ok) {
+    throw new Error(sync.error || 'No se pudo guardar en el servidor.');
+  }
   return merged;
 }
 
@@ -1121,6 +1173,10 @@ export async function deleteChampionship(id: string): Promise<void> {
   const store = loadLocalStore();
   store.championships = store.championships.filter((c) => c.id !== id);
   saveLocalStore(store);
+  const sync = await waitForServerSync();
+  if (!sync.ok) {
+    throw new Error(sync.error || 'No se pudo eliminar en el servidor.');
+  }
 }
 
 export async function addRaceResult(row: RaceResultRow): Promise<void> {

@@ -244,7 +244,7 @@ export function CampeonatosClient() {
               >
                 {publishedChamps.map((champ) => (
                   <option key={champ.id} value={champ.id}>
-                    {champ.seasonCode} — {champ.name}
+                    {champ.seasonCode ? `${champ.seasonCode} — ${champ.name}` : champ.name}
                   </option>
                 ))}
               </select>

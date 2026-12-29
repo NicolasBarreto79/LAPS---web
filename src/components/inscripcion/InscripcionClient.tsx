@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -50,6 +50,7 @@ export function InscripcionClient() {
     [data.championships]
   );
 
+  const hasUserSelectedRef = useRef(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [simulator, setSimulator] = useState<Simulator>('rFactor');
   const [rfactorClass, setRfactorClass] = useState<'C1' | 'C2'>('C2');
@@ -90,6 +91,25 @@ export function InscripcionClient() {
     }
     setChampionshipId(match.id);
   }, [preselectedId, openChampionships]);
+
+  // Si no hay coincidencia en la selección inicial por defecto, auto-seleccionar la primera inscripción habilitada
+  useEffect(() => {
+    if (preselectedId || hasUserSelectedRef.current || openChampionships.length === 0) {
+      return;
+    }
+    const hasMatch = openChampionships.some(
+      (c) => c.simulator === simulator && c.raceClass === activeRaceClass
+    );
+    if (hasMatch) return;
+    const first = openChampionships[0];
+    setSimulator(first.simulator);
+    if (
+      first.simulator === 'rFactor' &&
+      (first.raceClass === 'C1' || first.raceClass === 'C2')
+    ) {
+      setRfactorClass(first.raceClass);
+    }
+  }, [openChampionships, preselectedId, simulator, activeRaceClass]);
 
   // Mantener championshipId sincronizado con la plataforma/clase elegida
   useEffect(() => {
@@ -175,7 +195,7 @@ export function InscripcionClient() {
           transferReference,
           receiptFile,
         },
-        selectedChamp.seasonCode
+        selectedChamp.seasonCode || data.siteContent.currentSeason
       );
       if (result.warning) setSubmitWarning(result.warning);
       setTemplateResult(result.templateDelivery);
@@ -287,7 +307,10 @@ export function InscripcionClient() {
                       <button
                         key={opt.value}
                         type="button"
-                        onClick={() => setSimulator(opt.value)}
+                        onClick={() => {
+                          hasUserSelectedRef.current = true;
+                          setSimulator(opt.value);
+                        }}
                         className={cn(
                           'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
                           active
@@ -328,7 +351,10 @@ export function InscripcionClient() {
                         <button
                           key={cls.value}
                           type="button"
-                          onClick={() => setRfactorClass(cls.value)}
+                          onClick={() => {
+                            hasUserSelectedRef.current = true;
+                            setRfactorClass(cls.value);
+                          }}
                           className={cn(
                             'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
                             active
@@ -366,7 +392,7 @@ export function InscripcionClient() {
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#438FCB]/30 bg-[#438FCB]/15 px-4 py-3">
                     <div>
                       <p className="text-sm font-bold text-[#F2F2F2]">
-                        {matchingChampionships[0].seasonCode} — {matchingChampionships[0].name}
+                        {matchingChampionships[0].name}
                       </p>
                       <p className="text-xs text-slate-300">
                         {matchingChampionships[0].simulator} · {matchingChampionships[0].raceClass} ·{' '}
@@ -385,7 +411,7 @@ export function InscripcionClient() {
                   >
                     {matchingChampionships.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.seasonCode} — {c.name} ({formatArs(c.entryFeeArs)})
+                        {c.name} ({formatArs(c.entryFeeArs)})
                       </option>
                     ))}
                   </select>

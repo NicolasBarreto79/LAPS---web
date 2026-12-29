@@ -414,7 +414,7 @@ function ChampionshipEditorPanel({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="text-sm font-bold text-slate-900">
-                  {champ.seasonCode} · {RACE_CLASS_LABELS[raceClass]} — Fecha {selectedRound}
+                  {[champ.seasonCode, RACE_CLASS_LABELS[raceClass]].filter(Boolean).join(' · ')} — Fecha {selectedRound}
                 </h4>
                 <p className="text-xs text-slate-500">
                   {roundDraft.isPublished
@@ -1116,7 +1116,7 @@ export function AdminChampionshipsManager({ onFlash }: AdminChampionshipsManager
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="rounded-md bg-[#1d4ed8]/10 px-2 py-0.5 text-[10px] font-bold text-[#0c2348]">
-                      {champ.seasonCode} · {RACE_CLASS_LABELS[champ.raceClass]}
+                      {[champ.seasonCode, RACE_CLASS_LABELS[champ.raceClass]].filter(Boolean).join(' · ')}
                     </span>
                     <span
                       className={cn(

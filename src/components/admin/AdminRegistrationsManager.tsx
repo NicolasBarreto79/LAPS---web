@@ -11,6 +11,7 @@ import {
   setChampionshipRegistrationOpen,
   updateRegistrationStatus,
   upsertChampionship,
+  waitForServerSync,
 } from '@/lib/repository';
 import { cn, formatArs, formatDateAr, slugify } from '@/lib/utils';
 import type {
@@ -42,7 +43,6 @@ export function AdminRegistrationsManager({
   // Bloque 1: Crear nueva inscripción
   const [creatingOpen, setCreatingOpen] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newSeason, setNewSeason] = useState(data.siteContent.currentSeason);
   const [newSimulator, setNewSimulator] = useState<Simulator>('rFactor');
   const [newRaceClass, setNewRaceClass] = useState<RaceClass>('C1');
   const [newRaceDay, setNewRaceDay] = useState('Lunes 22:00 hs');
@@ -52,7 +52,6 @@ export function AdminRegistrationsManager({
   // Bloque 1: Editar inscripción existente inline
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
-  const [editSeason, setEditSeason] = useState('');
   const [editSimulator, setEditSimulator] = useState<Simulator>('rFactor');
   const [editRaceClass, setEditRaceClass] = useState<RaceClass>('C1');
   const [editStatus, setEditStatus] = useState<ChampionshipStatus>('active');
@@ -76,10 +75,6 @@ export function AdminRegistrationsManager({
   const [noteByRegId, setNoteByRegId] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    setNewSeason((prev) => prev || data.siteContent.currentSeason);
-  }, [data.siteContent.currentSeason]);
-
-  useEffect(() => {
     setBankAlias(data.siteContent.bankAlias || '');
     setBankCbu(data.siteContent.bankCbu || '');
     setBankName(data.siteContent.bankName || '');
@@ -94,9 +89,9 @@ export function AdminRegistrationsManager({
         const aOpen = Number(a.registrationOpen === true && a.status !== 'finished');
         const bOpen = Number(b.registrationOpen === true && b.status !== 'finished');
         if (bOpen !== aOpen) return bOpen - aOpen;
-        const numA = parseInt(a.seasonCode.replace(/\D/g, ''), 10) || 0;
-        const numB = parseInt(b.seasonCode.replace(/\D/g, ''), 10) || 0;
-        return numB - numA;
+        const dateCmp = b.startDate.localeCompare(a.startDate);
+        if (dateCmp !== 0) return dateCmp;
+        return b.id.localeCompare(a.id);
       }),
     [data.championships]
   );
@@ -113,7 +108,6 @@ export function AdminRegistrationsManager({
 
   const resetCreateForm = () => {
     setNewName('');
-    setNewSeason(data.siteContent.currentSeason);
     setNewSimulator('rFactor');
     setNewRaceClass('C1');
     setNewRaceDay('Lunes 22:00 hs');
@@ -123,7 +117,6 @@ export function AdminRegistrationsManager({
 
   const handleCreate = async (publishNow: boolean) => {
     const cleanName = newName.trim();
-    const cleanSeason = (newSeason.trim() || data.siteContent.currentSeason).toUpperCase();
     if (!cleanName) {
       onFlash('Completá el nombre de la inscripción.');
       return;
@@ -136,9 +129,9 @@ export function AdminRegistrationsManager({
 
     const newChamp: Championship = {
       id: `champ-reg-${Date.now()}`,
-      slug: slugify(`${cleanName}-${cleanSeason}`),
+      slug: `${slugify(cleanName) || 'inscripcion'}-${Date.now().toString(36)}`,
       name: cleanName,
-      seasonCode: cleanSeason,
+      seasonCode: '',
       simulator: newSimulator,
       raceClass: effectiveClass,
       status: 'active',
@@ -155,14 +148,21 @@ export function AdminRegistrationsManager({
       roundTables: {},
     };
 
-    await upsertChampionship(newChamp);
-    await refresh();
+    try {
+      await upsertChampionship(newChamp);
+      await refresh();
+    } catch (err) {
+      onFlash(
+        err instanceof Error ? err.message : 'No se pudo guardar la inscripción.'
+      );
+      return;
+    }
     resetCreateForm();
     setCreatingOpen(false);
     onFlash(
       publishNow
-        ? `"${cleanSeason} — ${cleanName}" creada y publicada en /inscripcion.`
-        : `"${cleanSeason} — ${cleanName}" guardada como borrador (oculta).`
+        ? `"${cleanName}" creada y publicada en /inscripcion.`
+        : `"${cleanName}" guardada como borrador (oculta).`
     );
   };
 
@@ -174,7 +174,6 @@ export function AdminRegistrationsManager({
     setCreatingOpen(false);
     setEditingId(champ.id);
     setEditName(champ.name);
-    setEditSeason(champ.seasonCode);
     setEditSimulator(champ.simulator);
     setEditRaceClass(champ.raceClass);
     setEditStatus(champ.status);
@@ -185,7 +184,6 @@ export function AdminRegistrationsManager({
 
   const handleSaveEdit = async (champ: Championship, publishNow: boolean) => {
     const cleanName = editName.trim();
-    const cleanSeason = (editSeason.trim() || champ.seasonCode).toUpperCase();
     if (!cleanName) {
       onFlash('El nombre no puede estar vacío.');
       return;
@@ -200,49 +198,72 @@ export function AdminRegistrationsManager({
     const nextStatus: ChampionshipStatus =
       publishNow && editStatus === 'finished' ? 'active' : editStatus;
     const nextOpen = publishNow ? true : champ.registrationOpen;
+    const preservedSeason = champ.seasonCode || '';
 
-    await upsertChampionship({
-      ...champ,
-      name: cleanName,
-      seasonCode: cleanSeason,
-      slug: champ.slug || slugify(`${cleanName}-${cleanSeason}`),
-      simulator: editSimulator,
-      raceClass: effectiveClass,
-      status: nextStatus,
-      raceDay: editRaceDay.trim() || 'A confirmar',
-      entryFeeArs: Math.max(0, Math.round(Number(editFee) || 0)),
-      description: editDescription.trim(),
-      registrationOpen: nextOpen,
-    });
-    await refresh();
+    try {
+      await upsertChampionship({
+        ...champ,
+        name: cleanName,
+        seasonCode: preservedSeason,
+        slug:
+          champ.slug ||
+          slugify(preservedSeason ? `${cleanName}-${preservedSeason}` : cleanName) ||
+          `champ-${Date.now().toString(36)}`,
+        simulator: editSimulator,
+        raceClass: effectiveClass,
+        status: nextStatus,
+        raceDay: editRaceDay.trim() || 'A confirmar',
+        entryFeeArs: Math.max(0, Math.round(Number(editFee) || 0)),
+        description: editDescription.trim(),
+        registrationOpen: nextOpen,
+      });
+      await refresh();
+    } catch (err) {
+      onFlash(
+        err instanceof Error ? err.message : 'No se pudo actualizar la inscripción.'
+      );
+      return;
+    }
     setEditingId(null);
     onFlash(
       publishNow
-        ? `"${cleanSeason} — ${cleanName}" actualizada y publicada en /inscripcion.`
-        : `"${cleanSeason} — ${cleanName}" actualizada.`
+        ? `"${cleanName}" actualizada y publicada en /inscripcion.`
+        : `"${cleanName}" actualizada.`
     );
   };
 
   const handleToggleOpen = async (champ: Championship) => {
     const nextOpen = !(champ.registrationOpen === true && champ.status !== 'finished');
     setChampionshipRegistrationOpen(champ.id, nextOpen);
+    const sync = await waitForServerSync();
     await refresh();
+    if (!sync.ok) {
+      onFlash(sync.error || 'No se pudo actualizar el estado en el servidor.');
+      return;
+    }
     onFlash(
       nextOpen
-        ? `"${champ.seasonCode} — ${champ.name}" publicada en /inscripcion.`
-        : `"${champ.seasonCode} — ${champ.name}" ocultada de /inscripcion.`
+        ? `"${champ.name}" publicada en /inscripcion.`
+        : `"${champ.name}" ocultada de /inscripcion.`
     );
   };
 
   const handleDeleteChamp = async (champ: Championship) => {
     const ok = window.confirm(
-      `¿Eliminar "${champ.seasonCode} — ${champ.name}"? Esta acción no se puede deshacer.`
+      `¿Eliminar "${champ.name}"? Esta acción no se puede deshacer.`
     );
     if (!ok) return;
-    await deleteChampionship(champ.id);
-    if (editingId === champ.id) setEditingId(null);
-    await refresh();
-    onFlash(`"${champ.seasonCode} — ${champ.name}" eliminada.`);
+    try {
+      await deleteChampionship(champ.id);
+      if (editingId === champ.id) setEditingId(null);
+      await refresh();
+      onFlash(`"${champ.name}" eliminada.`);
+    } catch (err) {
+      await refresh();
+      onFlash(
+        err instanceof Error ? err.message : 'No se pudo eliminar la inscripción.'
+      );
+    }
   };
 
   const handleSavePaymentAndTemplates = async () => {
@@ -255,7 +276,12 @@ export function AdminRegistrationsManager({
       skinTemplatesRfactorUrl: tplRfactor.trim(),
       skinTemplatesAmsUrl: tplAms.trim(),
     });
+    const sync = await waitForServerSync();
     await refresh();
+    if (!sync.ok) {
+      onFlash(sync.error || 'No se pudieron guardar los datos en el servidor.');
+      return;
+    }
     onFlash(
       saved
         ? 'Datos de transferencia y templates guardados.'
@@ -268,7 +294,12 @@ export function AdminRegistrationsManager({
       noteByRegId[id] ??
       (status === 'approved' ? 'Transferencia verificada.' : 'Revisar comprobante.');
     await updateRegistrationStatus(id, status, note);
+    const sync = await waitForServerSync();
     await refresh();
+    if (!sync.ok) {
+      onFlash(sync.error || 'No se pudo guardar la revisión en el servidor.');
+      return;
+    }
     onFlash(
       status === 'approved'
         ? 'Transferencia aprobada correctamente.'
@@ -314,23 +345,13 @@ export function AdminRegistrationsManager({
               Nueva inscripción
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block space-y-1">
+              <label className="block space-y-1 sm:col-span-2">
                 <span className="text-[11px] font-semibold text-slate-700">Nombre</span>
                 <input
                   type="text"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Ej: Clase 1 — Apertura"
-                  className={INPUT_CLASS}
-                />
-              </label>
-              <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">Temporada</span>
-                <input
-                  type="text"
-                  value={newSeason}
-                  onChange={(e) => setNewSeason(e.target.value)}
-                  placeholder="Ej: T58"
                   className={INPUT_CLASS}
                 />
               </label>
@@ -471,7 +492,7 @@ export function AdminRegistrationsManager({
                           {isFinished ? 'Finalizado' : isOpen ? 'Publicada' : 'Oculta'}
                         </span>
                         <p className="truncate text-xs font-bold text-slate-900 sm:text-sm">
-                          {champ.seasonCode} — {champ.name}
+                          {champ.name}
                         </p>
                       </div>
                       <p className="mt-0.5 text-[11px] text-slate-500">
@@ -509,7 +530,7 @@ export function AdminRegistrationsManager({
                       <button
                         type="button"
                         onClick={() => void handleDeleteChamp(champ)}
-                        aria-label={`Eliminar ${champ.seasonCode} ${champ.name}`}
+                        aria-label={`Eliminar ${champ.name}`}
                         className="rounded-xl border border-red-200 bg-red-50 p-1.5 text-red-600 transition-colors hover:bg-red-600 hover:text-white"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -521,7 +542,7 @@ export function AdminRegistrationsManager({
                   {isEditing && (
                     <div className="space-y-3 border-t border-slate-200 bg-white p-3.5 rounded-b-xl">
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <label className="block space-y-1">
+                        <label className="block space-y-1 sm:col-span-2">
                           <span className="text-[11px] font-semibold text-slate-700">
                             Nombre
                           </span>
@@ -529,17 +550,6 @@ export function AdminRegistrationsManager({
                             type="text"
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className={INPUT_CLASS}
-                          />
-                        </label>
-                        <label className="block space-y-1">
-                          <span className="text-[11px] font-semibold text-slate-700">
-                            Temporada
-                          </span>
-                          <input
-                            type="text"
-                            value={editSeason}
-                            onChange={(e) => setEditSeason(e.target.value)}
                             className={INPUT_CLASS}
                           />
                         </label>
