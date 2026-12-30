@@ -1,14 +1,20 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { z } from 'zod';
+import { DEFAULT_SITE_CONTENT } from '@/config/league';
+import { getEnvValue, getSafeCloudflareEnv } from '@/lib/cloudflare-context';
+import {
+  findRegistrationByReceiptCode,
+  readServerStore,
+} from '@/lib/server-store';
 
-interface SendTemplatesBody {
-  email?: string;
-  pilotName?: string;
-  receiptCode?: string;
-  simulator?: string;
-  raceClass?: string;
-  championshipName?: string;
-  templateUrl?: string;
-}
+const SendTemplatesSchema = z.object({
+  email: z.string().trim().email().max(180),
+  receiptCode: z.string().trim().min(4).max(80),
+  pilotName: z.string().trim().max(120).optional(),
+  simulator: z.enum(['rFactor', 'Automobilista']).optional(),
+  raceClass: z.string().trim().max(40).optional(),
+  championshipName: z.string().trim().max(200).optional(),
+});
 
 function escapeHtml(value: string): string {
   return value
@@ -19,9 +25,9 @@ function escapeHtml(value: string): string {
 }
 
 export async function POST(request: NextRequest) {
-  let body: SendTemplatesBody = {};
+  let body: unknown;
   try {
-    body = (await request.json()) as SendTemplatesBody;
+    body = await request.json();
   } catch {
     return NextResponse.json(
       { sent: false, mode: 'error', message: 'Solicitud inválida.' },
@@ -29,24 +35,49 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const email = (body.email || '').trim();
-  const pilotName = (body.pilotName || 'Piloto').trim();
-  const receiptCode = (body.receiptCode || '').trim();
-  const simulator = (body.simulator || '').trim();
-  const raceClass = (body.raceClass || '').trim();
-  const championshipName = (body.championshipName || 'Campeonato L.A.P.S.').trim();
-  const templateUrl = (body.templateUrl || '').trim();
-
-  if (!email) {
+  const parsed = SendTemplatesSchema.safeParse(body);
+  if (!parsed.success) {
     return NextResponse.json(
-      { sent: false, mode: 'error', message: 'Email no especificado.' },
+      { sent: false, mode: 'error', message: 'Datos de correo inválidos.' },
       { status: 400 }
     );
   }
 
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const email = parsed.data.email.toLowerCase();
+  const receiptCode = parsed.data.receiptCode;
+
+  // Verificar que exista una inscripción real con ese código y correo (evita uso como relay abierto)
+  const existingReg = await findRegistrationByReceiptCode(receiptCode);
+  if (!existingReg || existingReg.email.trim().toLowerCase() !== email) {
+    return NextResponse.json(
+      {
+        sent: false,
+        mode: 'error',
+        message: 'No se encontró una inscripción válida para enviar templates.',
+      },
+      { status: 403 }
+    );
+  }
+
+  // Derivar templateUrl únicamente desde configuración del servidor (nunca desde el body del cliente)
+  const store = await readServerStore({ includeRegistrations: false }).catch(() => null);
+  const effectiveSim = existingReg.simulator;
+  const templateUrl =
+    effectiveSim === 'Automobilista'
+      ? store?.siteContent?.skinTemplatesAmsUrl?.trim() ||
+        DEFAULT_SITE_CONTENT.skinTemplatesAmsUrl
+      : store?.siteContent?.skinTemplatesRfactorUrl?.trim() ||
+        DEFAULT_SITE_CONTENT.skinTemplatesRfactorUrl;
+
+  const pilotName = existingReg.pilotName || parsed.data.pilotName || 'Piloto';
+  const raceClass = existingReg.raceClass || parsed.data.raceClass || '';
+  const championshipName =
+    existingReg.championshipName || parsed.data.championshipName || 'Campeonato L.A.P.S.';
+
+  const cfEnv = await getSafeCloudflareEnv();
+  const resendApiKey = getEnvValue(cfEnv, 'RESEND_API_KEY')?.trim();
   const fromEmail =
-    process.env.LAPS_FROM_EMAIL?.trim() || 'L.A.P.S. <onboarding@resend.dev>';
+    getEnvValue(cfEnv, 'LAPS_FROM_EMAIL')?.trim() || 'L.A.P.S. <onboarding@resend.dev>';
 
   if (!resendApiKey) {
     return NextResponse.json({
@@ -73,7 +104,7 @@ export async function POST(request: NextRequest) {
       <h1 style="margin:8px 0 12px;font-size:22px;color:#0c2348;">¡Hola ${escapeHtml(pilotName)}!</h1>
       <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#334155;">
         Recibimos tu solicitud de inscripción para <strong>${escapeHtml(championshipName)}</strong>
-        (${escapeHtml(simulator)} · ${escapeHtml(raceClass)}).
+        (${escapeHtml(effectiveSim)} · ${escapeHtml(raceClass)}).
       </p>
       <p style="margin:0 0 16px;font-size:13px;color:#475569;">
         Código de inscripción: <strong style="color:#0c2348;">${escapeHtml(receiptCode)}</strong>

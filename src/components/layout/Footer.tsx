@@ -1,5 +1,8 @@
+'use client';
+
 import Link from 'next/link';
 import { LapsCrest } from '@/components/branding/LapsCrest';
+import { useLapsStore } from '@/components/providers/StoreProvider';
 import {
   FacebookBrandIcon,
   InstagramBrandIcon,
@@ -24,6 +27,7 @@ function getCompactClass(raceClass: string): string {
 }
 
 export function Footer() {
+  const { data } = useLapsStore();
   const year = new Date().getFullYear();
 
   return (
@@ -53,7 +57,7 @@ export function Footer() {
           className="absolute inset-0 opacity-[0.14]"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(122deg, transparent 0px, transparent 96px, rgba(67, 143, 203, 0.28) 96px, rgba(67, 143, 203, 0.28) 97px, transparent 97px, transparent 210px, rgba(227, 205, 8, 0.12) 210px, rgba(227, 205, 8, 0.12) 211px)',
+              'repeating-linear-gradient(122deg, transparent 0px, transparent 96px, rgba(67, 143, 203, 0.28) 96px, rgba(67, 143, 203, 0.28) 97px, transparent 97px, transparent 210px, rgba(56, 189, 248, 0.16) 210px, rgba(56, 189, 248, 0.16) 211px)',
           }}
         />
         <div
@@ -79,12 +83,9 @@ export function Footer() {
                 {LEAGUE_CONFIG.fullName}
               </span>
             </Link>
-            <p className="hidden text-sm leading-relaxed text-slate-300 sm:block">
-              Liga argentina de automovilismo virtual en rFactor y Automobilista. Todas las
-              competencias son 100% individuales por piloto.
-            </p>
+
             <div className="inline-flex items-center gap-2 rounded-xl border border-[#438FCB]/30 bg-[#101216]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#F2F2F2] sm:px-3.5 sm:py-2 sm:text-xs">
-              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E3CD08]" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38bdf8]" />
               <span className="sm:hidden">Pago: Transferencia Bancaria</span>
               <span className="hidden sm:inline">
                 Único medio de pago: Transferencia Bancaria
@@ -96,13 +97,17 @@ export function Footer() {
           <div className="grid grid-cols-2 gap-4 border-y border-white/[0.08] py-4 md:contents">
             {/* Secciones */}
             <div>
-              <h4 className="font-hero-kicker text-[11px] uppercase tracking-[0.18em] text-[#E3CD08] sm:text-xs sm:tracking-[0.2em]">
+              <h4 className="font-hero-kicker text-[11px] uppercase tracking-[0.18em] text-[#38bdf8] sm:text-xs sm:tracking-[0.2em]">
                 Navegación
               </h4>
               <ul className="mt-2.5 grid grid-cols-2 gap-x-2 gap-y-1.5 text-xs text-slate-300 sm:mt-4 sm:block sm:space-y-2.5 sm:text-sm">
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="transition-colors hover:text-[#438FCB]">
+                    <Link
+                      href={link.href}
+                      prefetch={link.href === '/admin' ? false : undefined}
+                      className="transition-colors hover:text-[#438FCB]"
+                    >
                       {link.label}
                     </Link>
                   </li>
@@ -112,7 +117,7 @@ export function Footer() {
 
             {/* Calendario semanal */}
             <div>
-              <h4 className="font-hero-kicker text-[11px] uppercase tracking-[0.18em] text-[#E3CD08] sm:text-xs sm:tracking-[0.2em]">
+              <h4 className="font-hero-kicker text-[11px] uppercase tracking-[0.18em] text-[#38bdf8] sm:text-xs sm:tracking-[0.2em]">
                 Horarios
               </h4>
               <ul className="mt-2.5 space-y-1.5 text-xs text-slate-300 sm:mt-4 sm:space-y-3 sm:text-sm">
@@ -140,16 +145,16 @@ export function Footer() {
 
           {/* Comunidad */}
           <div>
-            <h4 className="font-hero-kicker text-[11px] uppercase tracking-[0.18em] text-[#E3CD08] sm:text-xs sm:tracking-[0.2em]">
+            <h4 className="font-hero-kicker text-[11px] uppercase tracking-[0.18em] text-[#38bdf8] sm:text-xs sm:tracking-[0.2em]">
               Comunidad Oficial
             </h4>
             <p className="mt-4 hidden text-sm text-slate-300 sm:block">
-              Seguí transmisiones, resultados semanales y enviá comprobantes de transferencia por
+              Seguí transmisiones, campeonatos y enviá comprobantes de transferencia por
               WhatsApp.
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-4 sm:gap-2.5">
               <a
-                href={buildWhatsAppDirectUrl()}
+                href={buildWhatsAppDirectUrl(undefined, data.siteContent.whatsappNumber)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#101216]/85 px-3 py-1.5 text-[11px] font-semibold text-[#F2F2F2] shadow-sm transition-all hover:scale-[1.03] hover:border-[#438FCB]/50 hover:bg-[#171d27] sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"

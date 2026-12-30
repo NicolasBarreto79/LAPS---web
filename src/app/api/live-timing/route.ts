@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
 import { LEAGUE_CONFIG } from '@/config/league';
+import {
+  fetchLiveTimingResource,
+  type LiveTimingTransport,
+} from '@/lib/live-timing-http';
 import { readServerStore } from '@/lib/server-store';
 
 export const dynamic = 'force-dynamic';
@@ -31,19 +35,52 @@ export interface LiveVehicleRow {
   lastLap: string;
   laps: number;
   inPits: boolean;
+  lapDist: number;
+  lapProgress: number; // 0..1
+  sector: number;
 }
 
 export interface LiveTelemetryState {
   servers: Array<{ label: string; name: string }>;
+  activeServerName: string;
   scoring: {
     trackName: string;
     sessionName: string;
     trackTemp: number | null;
     ambientTemp: number | null;
     activeDrivers: number;
+    lapDist: number | null;
+    sectorFlags: number[];
+    raining: number;
+    yellowFlagState: number;
   } | null;
   vehicles: LiveVehicleRow[];
 }
+
+interface ParsedTracksData {
+  tracks: LiveTimingTrack[];
+  activeTrackId: string;
+  activeTrackName: string;
+  trackLength: string;
+  categories: string[];
+  records: LiveTimingRecord[];
+}
+
+interface CacheEntry<T> {
+  value: T;
+  fetchedAt: number;
+  transport: LiveTimingTransport;
+}
+
+const TRACKS_TTL_MS = 60_000; // 60s para récords estáticos
+const LIVE_TTL_MS = 15_000; // 15s para telemetría en vivo
+const STALE_MAX_AGE_MS = 5 * 60_000; // 5 min fallback si rFactor no responde
+const TRACKS_TIMEOUT_MS = 6_000;
+const LIVE_TIMEOUT_MS = 4_500;
+const MAX_CACHE_ENTRIES = 64;
+
+const tracksCache = new Map<string, CacheEntry<ParsedTracksData>>();
+const liveCache = new Map<string, CacheEntry<LiveTelemetryState>>();
 
 const SESSION_NAMES: Record<number, string> = {
   0: 'TestDay',
@@ -61,6 +98,14 @@ const SESSION_NAMES: Record<number, string> = {
   12: 'Carrera 3',
   13: 'Carrera 4',
 };
+
+function pruneCache<T>(map: Map<string, CacheEntry<T>>): void {
+  if (map.size <= MAX_CACHE_ENTRIES) return;
+  const oldestKey = map.keys().next().value;
+  if (typeof oldestKey === 'string') {
+    map.delete(oldestKey);
+  }
+}
 
 function decodeHtmlEntities(input: string): string {
   return input
@@ -88,7 +133,10 @@ function formatLapSeconds(raw: unknown): string {
   return mins > 0 ? `${mins}:${secsStr}` : secsStr;
 }
 
-function parseTracksHtml(html: string, requestedTrackId: string | null) {
+function parseTracksHtml(
+  html: string,
+  requestedTrackId: string | null
+): ParsedTracksData {
   const tracks: LiveTimingTrack[] = [];
   const sideNavMatch = /<ul[^>]*class="[^"]*uk-nav-side[^"]*"[^>]*>([\s\S]*?)<\/ul>/i.exec(html);
   if (sideNavMatch) {
@@ -190,7 +238,10 @@ function parseTracksHtml(html: string, requestedTrackId: string | null) {
   };
 }
 
-function parseLiveDataJson(payload: unknown): LiveTelemetryState | null {
+function parseLiveDataJson(
+  payload: unknown,
+  requestedServerName: string | null
+): LiveTelemetryState | null {
   if (!payload || typeof payload !== 'object') return null;
   const obj = payload as Record<string, unknown>;
 
@@ -205,9 +256,19 @@ function parseLiveDataJson(payload: unknown): LiveTelemetryState | null {
     })
     .filter((item): item is { label: string; name: string } => Boolean(item));
 
+  const activeServerName = requestedServerName || servers[0]?.name || '';
+
   const rawScoring =
     obj.mScoringInfo && typeof obj.mScoringInfo === 'object'
       ? (obj.mScoringInfo as Record<string, unknown>)
+      : null;
+
+  const lapDist =
+    rawScoring &&
+    typeof rawScoring.mLapDist === 'number' &&
+    Number.isFinite(rawScoring.mLapDist) &&
+    rawScoring.mLapDist > 0
+      ? Number(rawScoring.mLapDist)
       : null;
 
   const scoring = rawScoring
@@ -227,6 +288,19 @@ function parseLiveDataJson(payload: unknown): LiveTelemetryState | null {
             : null,
         activeDrivers:
           typeof rawScoring.mNumVehicles === 'number' ? rawScoring.mNumVehicles : 0,
+        lapDist,
+        sectorFlags: Array.isArray(rawScoring.mSectorFlag)
+          ? rawScoring.mSectorFlag.map((f) => Number(f) || 0)
+          : [],
+        raining:
+          typeof rawScoring.mRaining === 'number' && Number.isFinite(rawScoring.mRaining)
+            ? Number(rawScoring.mRaining)
+            : 0,
+        yellowFlagState:
+          typeof rawScoring.mYellowFlagState === 'number' &&
+          Number.isFinite(rawScoring.mYellowFlagState)
+            ? Number(rawScoring.mYellowFlagState)
+            : 0,
       }
     : null;
 
@@ -246,6 +320,13 @@ function parseLiveDataJson(payload: unknown): LiveTelemetryState | null {
       const pos = typeof rec.mPlace === 'number' && rec.mPlace > 0 ? rec.mPlace : idx + 1;
       const laps = typeof rec.mTotalLaps === 'number' ? rec.mTotalLaps : 0;
       const inPits = Boolean(rec.mInPits);
+      const vLapDist =
+        typeof rec.mLapDist === 'number' && Number.isFinite(rec.mLapDist)
+          ? Math.max(0, rec.mLapDist)
+          : 0;
+      const lapProgress =
+        lapDist && lapDist > 0 ? Math.min(1, Math.max(0, vLapDist / lapDist)) : 0;
+      const sector = typeof rec.mSector === 'number' ? rec.mSector : 0;
       return {
         pos,
         driver,
@@ -254,17 +335,63 @@ function parseLiveDataJson(payload: unknown): LiveTelemetryState | null {
         lastLap: formatLapSeconds(rec.mLastLapTime),
         laps,
         inPits,
+        lapDist: vLapDist,
+        lapProgress,
+        sector,
       };
     })
     .filter((item): item is LiveVehicleRow => Boolean(item))
     .sort((a, b) => a.pos - b.pos);
 
-  return { servers, scoring, vehicles };
+  return { servers, activeServerName, scoring, vehicles };
+}
+
+function getEdgeDefaultCache(): Cache | null {
+  try {
+    const maybeCaches = (globalThis as unknown as { caches?: { default?: Cache } }).caches;
+    return maybeCaches?.default ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function GET(request: Request) {
-  const fetchedAt = new Date().toISOString();
-  const store = await readServerStore().catch(() => null);
+  const now = Date.now();
+  const fetchedAt = new Date(now).toISOString();
+
+  const reqUrl = new URL(request.url);
+  const rawTrackId = reqUrl.searchParams.get('trackId');
+  const rawCategory = reqUrl.searchParams.get('category');
+  const rawServerName = reqUrl.searchParams.get('serverName');
+
+  const safeTrackId = rawTrackId && /^\d+$/.test(rawTrackId) ? rawTrackId : null;
+  const safeCategory =
+    rawCategory && /^[a-zA-Z0-9 _.-]{1,64}$/.test(rawCategory) ? rawCategory : null;
+  const safeServerName =
+    rawServerName && /^[a-zA-Z0-9 _.()#-]{1,80}$/.test(rawServerName)
+      ? rawServerName
+      : null;
+
+  // Intentar servir primero desde Cloudflare Edge Cache API (0 escrituras KV, 0 sockets)
+  const edgeCache = getEdgeDefaultCache();
+  const edgeCacheKey = new Request(reqUrl.toString(), { method: 'GET' });
+  if (edgeCache) {
+    try {
+      const cachedResp = await edgeCache.match(edgeCacheKey);
+      if (cachedResp) {
+        const headers = new Headers(cachedResp.headers);
+        headers.set('X-Laps-Cache', 'HIT');
+        return new Response(cachedResp.body, {
+          status: cachedResp.status,
+          headers,
+        });
+      }
+    } catch {
+      // Continuar con caché en memoria / upstream si Cache API no está disponible
+    }
+  }
+
+  const store = await readServerStore({ includeRegistrations: false }).catch(() => null);
   const configuredUrl =
     store?.siteContent?.liveTimingUrl?.trim() || LEAGUE_CONFIG.liveTimingUrl;
 
@@ -276,21 +403,16 @@ export async function GET(request: Request) {
     }
     origin = parsedUrl.origin;
   } catch {
-    return NextResponse.json({
-      ok: false,
-      error: 'URL de Live Timing no válida.',
-      sourceUrl: configuredUrl,
-      fetchedAt,
-    });
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'URL de Live Timing no válida.',
+        sourceUrl: configuredUrl,
+        fetchedAt,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   }
-
-  const reqUrl = new URL(request.url);
-  const rawTrackId = reqUrl.searchParams.get('trackId');
-  const rawCategory = reqUrl.searchParams.get('category');
-
-  const safeTrackId = rawTrackId && /^\d+$/.test(rawTrackId) ? rawTrackId : null;
-  const safeCategory =
-    rawCategory && /^[a-zA-Z0-9 _.-]{1,64}$/.test(rawCategory) ? rawCategory : null;
 
   const tracksParams = new URLSearchParams();
   if (safeCategory) tracksParams.set('category', safeCategory);
@@ -300,53 +422,116 @@ export async function GET(request: Request) {
   }
   const tracksQuery = tracksParams.toString();
   const tracksUrl = `${origin}/tracks${tracksQuery ? `?${tracksQuery}` : ''}`;
-  const liveUrl = `${origin}/live/get_data`;
+  const liveUrl = safeServerName
+    ? `${origin}/live/get_data?name=${encodeURIComponent(safeServerName)}`
+    : `${origin}/live/get_data`;
 
-  try {
-    const [tracksRes, liveRes] = await Promise.allSettled([
-      fetch(tracksUrl, {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(7000),
-        headers: { Accept: 'text/html' },
-      }),
-      fetch(liveUrl, {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(5000),
-        headers: { Accept: 'application/json' },
-      }),
-    ]);
+  const cachedTracks = tracksCache.get(tracksUrl);
+  const cachedLive = liveCache.get(liveUrl);
 
-    if (tracksRes.status !== 'fulfilled' || !tracksRes.value.ok) {
-      return NextResponse.json({
+  const tracksFresh = Boolean(cachedTracks && now - cachedTracks.fetchedAt < TRACKS_TTL_MS);
+  const liveFresh = Boolean(cachedLive && now - cachedLive.fetchedAt < LIVE_TTL_MS);
+
+  let tracksData: ParsedTracksData | null = tracksFresh ? cachedTracks!.value : null;
+  let liveData: LiveTelemetryState | null = liveFresh ? cachedLive!.value : null;
+  let cacheStatus: 'HIT' | 'MISS' | 'STALE' = tracksFresh && liveFresh ? 'HIT' : 'MISS';
+  let transportUsed: LiveTimingTransport =
+    cachedLive?.transport ?? cachedTracks?.transport ?? 'fetch';
+
+  const [tracksResult, liveResult] = await Promise.allSettled([
+    tracksFresh
+      ? Promise.resolve(null)
+      : fetchLiveTimingResource(tracksUrl, {
+          accept: 'text/html',
+          timeoutMs: TRACKS_TIMEOUT_MS,
+        }),
+    liveFresh
+      ? Promise.resolve(null)
+      : fetchLiveTimingResource(liveUrl, {
+          accept: 'application/json',
+          timeoutMs: LIVE_TIMEOUT_MS,
+        }),
+  ]);
+
+  if (!tracksFresh && tracksResult.status === 'fulfilled' && tracksResult.value?.ok) {
+    tracksData = parseTracksHtml(tracksResult.value.body, safeTrackId);
+    transportUsed = tracksResult.value.transport;
+    tracksCache.set(tracksUrl, {
+      value: tracksData,
+      fetchedAt: now,
+      transport: tracksResult.value.transport,
+    });
+    pruneCache(tracksCache);
+  } else if (!tracksData && cachedTracks && now - cachedTracks.fetchedAt < STALE_MAX_AGE_MS) {
+    tracksData = cachedTracks.value;
+    cacheStatus = 'STALE';
+    transportUsed = cachedTracks.transport;
+  }
+
+  if (!liveFresh && liveResult.status === 'fulfilled' && liveResult.value?.ok) {
+    try {
+      const json = JSON.parse(liveResult.value.body) as unknown;
+      const parsedLive = parseLiveDataJson(json, safeServerName);
+      if (parsedLive) {
+        liveData = parsedLive;
+        transportUsed = liveResult.value.transport;
+        liveCache.set(liveUrl, {
+          value: parsedLive,
+          fetchedAt: now,
+          transport: liveResult.value.transport,
+        });
+        pruneCache(liveCache);
+      }
+    } catch {
+      // Ignorar JSON malformado puntual de rFactor
+    }
+  } else if (!liveData && cachedLive && now - cachedLive.fetchedAt < STALE_MAX_AGE_MS) {
+    liveData = cachedLive.value;
+    cacheStatus = 'STALE';
+    transportUsed = cachedLive.transport;
+  }
+
+  if (!tracksData) {
+    return NextResponse.json(
+      {
         ok: false,
         error: 'El servidor de Live Timing no respondió en este momento.',
         sourceUrl: configuredUrl,
         fetchedAt,
-      });
-    }
-
-    const html = await tracksRes.value.text();
-    const parsedTracks = parseTracksHtml(html, safeTrackId);
-
-    let live: LiveTelemetryState | null = null;
-    if (liveRes.status === 'fulfilled' && liveRes.value.ok) {
-      const json = await liveRes.value.json().catch(() => null);
-      live = parseLiveDataJson(json);
-    }
-
-    return NextResponse.json({
-      ok: true,
-      fetchedAt,
-      sourceUrl: configuredUrl,
-      ...parsedTracks,
-      live,
-    });
-  } catch {
-    return NextResponse.json({
-      ok: false,
-      error: 'No se pudo conectar con el servidor de Live Timing.',
-      sourceUrl: configuredUrl,
-      fetchedAt,
-    });
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store',
+          'X-Laps-Cache': cacheStatus,
+          'X-Laps-Transport': transportUsed,
+        },
+      }
+    );
   }
+
+  const responsePayload = {
+    ok: true,
+    fetchedAt,
+    sourceUrl: configuredUrl,
+    ...tracksData,
+    live: liveData,
+  };
+
+  const responseHeaders = {
+    'Cache-Control': 'public, max-age=10, s-maxage=15, stale-while-revalidate=30',
+    'X-Laps-Cache': cacheStatus,
+    'X-Laps-Transport': transportUsed,
+  };
+
+  const response = NextResponse.json(responsePayload, { headers: responseHeaders });
+
+  if (edgeCache && cacheStatus !== 'STALE') {
+    try {
+      await edgeCache.put(edgeCacheKey, response.clone());
+    } catch {
+      // No interrumpir respuesta si el entorno local no soporta cache.put
+    }
+  }
+
+  return response;
 }

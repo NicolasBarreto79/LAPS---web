@@ -207,7 +207,7 @@ body {
   .laps-hero-cta {
     position: relative;
     overflow: hidden;
-    background-color: #e3cd08;
+    background-color: #38bdf8;
     color: #050608;
     clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
     transition:
@@ -230,7 +230,7 @@ body {
 
   .laps-hero-cta:hover {
     transform: scale(1.035) translateY(-1px);
-    background-color: #eed819;
+    background-color: #60ccf9;
   }
 
   .laps-hero-cta:hover::after {

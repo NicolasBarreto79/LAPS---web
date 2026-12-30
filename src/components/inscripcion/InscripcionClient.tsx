@@ -33,6 +33,10 @@ const driverSchema = z.object({
     ),
 });
 
+const RFACTOR_BOTH_DISCOUNT_ARS = 2000;
+
+type RfactorSelection = 'C1' | 'C2' | 'BOTH';
+
 const FIELD_CLASS =
   'w-full rounded-2xl border border-white/15 bg-[#161c2a] px-4 py-3 text-base text-[#F2F2F2] placeholder:text-slate-500 focus:border-[#438FCB] focus:bg-[#1a2233] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:text-sm';
 
@@ -53,8 +57,10 @@ export function InscripcionClient() {
   const hasUserSelectedRef = useRef(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [simulator, setSimulator] = useState<Simulator>('rFactor');
-  const [rfactorClass, setRfactorClass] = useState<'C1' | 'C2'>('C2');
+  const [rfactorClass, setRfactorClass] = useState<RfactorSelection>('C2');
   const [championshipId, setChampionshipId] = useState('');
+  const [c1ChampionshipId, setC1ChampionshipId] = useState('');
+  const [c2ChampionshipId, setC2ChampionshipId] = useState('');
   const [pilotName, setPilotName] = useState('');
   const [email, setEmail] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -69,15 +75,39 @@ export function InscripcionClient() {
   const [copiedField, setCopiedField] = useState<'alias' | 'cbu' | 'code' | null>(null);
   const [confirmed, setConfirmed] = useState<Registration | null>(null);
 
+  const isBothRfactor = simulator === 'rFactor' && rfactorClass === 'BOTH';
+
   const activeRaceClass: RaceClass =
-    simulator === 'Automobilista' ? 'Automobilista' : rfactorClass;
+    simulator === 'Automobilista'
+      ? 'Automobilista'
+      : rfactorClass === 'BOTH'
+        ? 'C1'
+        : rfactorClass;
+
+  const openC1 = useMemo(
+    () =>
+      openChampionships.filter(
+        (c) => c.simulator === 'rFactor' && c.raceClass === 'C1'
+      ),
+    [openChampionships]
+  );
+
+  const openC2 = useMemo(
+    () =>
+      openChampionships.filter(
+        (c) => c.simulator === 'rFactor' && c.raceClass === 'C2'
+      ),
+    [openChampionships]
+  );
 
   const matchingChampionships = useMemo(
     () =>
-      openChampionships.filter(
-        (c) => c.simulator === simulator && c.raceClass === activeRaceClass
-      ),
-    [openChampionships, simulator, activeRaceClass]
+      isBothRfactor
+        ? []
+        : openChampionships.filter(
+            (c) => c.simulator === simulator && c.raceClass === activeRaceClass
+          ),
+    [isBothRfactor, openChampionships, simulator, activeRaceClass]
   );
 
   // Respetar ?championship= si está habilitado
@@ -94,7 +124,12 @@ export function InscripcionClient() {
 
   // Si no hay coincidencia en la selección inicial por defecto, auto-seleccionar la primera inscripción habilitada
   useEffect(() => {
-    if (preselectedId || hasUserSelectedRef.current || openChampionships.length === 0) {
+    if (
+      preselectedId ||
+      hasUserSelectedRef.current ||
+      isBothRfactor ||
+      openChampionships.length === 0
+    ) {
       return;
     }
     const hasMatch = openChampionships.some(
@@ -109,10 +144,11 @@ export function InscripcionClient() {
     ) {
       setRfactorClass(first.raceClass);
     }
-  }, [openChampionships, preselectedId, simulator, activeRaceClass]);
+  }, [openChampionships, preselectedId, isBothRfactor, simulator, activeRaceClass]);
 
   // Mantener championshipId sincronizado con la plataforma/clase elegida
   useEffect(() => {
+    if (isBothRfactor) return;
     if (matchingChampionships.length === 0) {
       setChampionshipId('');
       return;
@@ -121,7 +157,27 @@ export function InscripcionClient() {
     if (!stillValid) {
       setChampionshipId(matchingChampionships[0].id);
     }
-  }, [matchingChampionships, championshipId]);
+  }, [isBothRfactor, matchingChampionships, championshipId]);
+
+  useEffect(() => {
+    if (openC1.length === 0) {
+      setC1ChampionshipId('');
+      return;
+    }
+    if (!openC1.some((c) => c.id === c1ChampionshipId)) {
+      setC1ChampionshipId(openC1[0].id);
+    }
+  }, [openC1, c1ChampionshipId]);
+
+  useEffect(() => {
+    if (openC2.length === 0) {
+      setC2ChampionshipId('');
+      return;
+    }
+    if (!openC2.some((c) => c.id === c2ChampionshipId)) {
+      setC2ChampionshipId(openC2[0].id);
+    }
+  }, [openC2, c2ChampionshipId]);
 
   const selectedChamp = useMemo(
     () =>
@@ -130,6 +186,31 @@ export function InscripcionClient() {
       null,
     [matchingChampionships, championshipId]
   );
+
+  const selectedC1 = useMemo(
+    () => openC1.find((c) => c.id === c1ChampionshipId) ?? openC1[0] ?? null,
+    [openC1, c1ChampionshipId]
+  );
+
+  const selectedC2 = useMemo(
+    () => openC2.find((c) => c.id === c2ChampionshipId) ?? openC2[0] ?? null,
+    [openC2, c2ChampionshipId]
+  );
+
+  const bothReady = isBothRfactor && Boolean(selectedC1 && selectedC2);
+  const canProceed = isBothRfactor ? bothReady : Boolean(selectedChamp);
+
+  const subtotalArs =
+    bothReady && selectedC1 && selectedC2
+      ? selectedC1.entryFeeArs + selectedC2.entryFeeArs
+      : selectedChamp?.entryFeeArs ?? 0;
+
+  const discountArs =
+    bothReady && selectedC1 && selectedC2
+      ? Math.min(RFACTOR_BOTH_DISCOUNT_ARS, subtotalArs)
+      : 0;
+
+  const totalAmountArs = Math.max(0, subtotalArs - discountArs);
 
   const handleCopy = async (text: string, field: 'alias' | 'cbu' | 'code') => {
     try {
@@ -147,7 +228,11 @@ export function InscripcionClient() {
       pilotName,
       email,
       whatsapp,
-      championshipId: selectedChamp?.id ?? '',
+      championshipId: isBothRfactor
+        ? bothReady && selectedC1
+          ? selectedC1.id
+          : ''
+        : selectedChamp?.id ?? '',
       carNumberRaw: carNumber,
     });
 
@@ -164,8 +249,12 @@ export function InscripcionClient() {
     setFormError('');
     setSubmitWarning('');
 
-    if (!selectedChamp) {
-      setFormError('No hay campeonato habilitado seleccionado.');
+    if (!canProceed) {
+      setFormError(
+        isBothRfactor
+          ? 'Para anotarte en ambas clases deben estar habilitadas Clase 1 y Clase 2.'
+          : 'No hay campeonato habilitado seleccionado.'
+      );
       return;
     }
 
@@ -180,22 +269,36 @@ export function InscripcionClient() {
 
     setSubmitting(true);
     try {
+      const targetChampId =
+        isBothRfactor && selectedC1 ? selectedC1.id : selectedChamp!.id;
+      const targetChampName =
+        isBothRfactor && selectedC1 && selectedC2
+          ? selectedC1.name === selectedC2.name
+            ? `${selectedC1.name} (Clase 1 y Clase 2)`
+            : `${selectedC1.name} + ${selectedC2.name}`
+          : selectedChamp!.name;
+      const targetRaceClass = isBothRfactor ? 'C1+C2' : activeRaceClass;
+      const targetSeasonCode =
+        isBothRfactor && selectedC1 && selectedC2
+          ? selectedC1.seasonCode || selectedC2.seasonCode || data.siteContent.currentSeason
+          : selectedChamp!.seasonCode || data.siteContent.currentSeason;
+
       const result = await submitRegistration(
         {
-          championshipId: selectedChamp.id,
-          championshipName: selectedChamp.name,
+          championshipId: targetChampId,
+          championshipName: targetChampName,
           pilotName,
           email,
           whatsapp,
           simulator,
-          raceClass: activeRaceClass,
+          raceClass: targetRaceClass,
           carNumber: parsedNumber,
           skinChoice,
-          amountArs: selectedChamp.entryFeeArs,
+          amountArs: totalAmountArs,
           transferReference,
           receiptFile,
         },
-        selectedChamp.seasonCode || data.siteContent.currentSeason
+        targetSeasonCode
       );
       if (result.warning) setSubmitWarning(result.warning);
       setTemplateResult(result.templateDelivery);
@@ -339,11 +442,17 @@ export function InscripcionClient() {
                   <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
                     Clase de rFactor
                   </label>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid gap-2.5 sm:grid-cols-3">
                     {(
                       [
-                        { value: 'C1', label: 'Clase 1 (C1)', desc: 'Lunes 22:00 hs' },
-                        { value: 'C2', label: 'Clase 2 (C2)', desc: 'Martes 22:00 hs' },
+                        { value: 'C1', label: 'Clase 1', desc: 'Lunes 22:00 hs', badge: '' },
+                        { value: 'C2', label: 'Clase 2', desc: 'Martes 22:00 hs', badge: '' },
+                        {
+                          value: 'BOTH',
+                          label: 'Ambas (Clase 1 y Clase 2)',
+                          desc: 'Lunes y Martes',
+                          badge: '-$ 2.000 DTO.',
+                        },
                       ] as const
                     ).map((cls) => {
                       const active = rfactorClass === cls.value;
@@ -359,13 +468,29 @@ export function InscripcionClient() {
                             'flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all',
                             active
                               ? 'border-[#438FCB] bg-[#1d4ed8] text-white shadow-sm'
-                              : 'border-white/15 bg-[#161c2a] text-[#F2F2F2] hover:bg-[#1d2536]'
+                              : cls.value === 'BOTH'
+                                ? 'border-[#38bdf8]/35 bg-[#161c2a] text-[#F2F2F2] hover:border-[#38bdf8]/60 hover:bg-[#1d2536]'
+                                : 'border-white/15 bg-[#161c2a] text-[#F2F2F2] hover:bg-[#1d2536]'
                           )}
                         >
-                          <span className="text-sm font-extrabold">{cls.label}</span>
+                          <div className="flex w-full flex-wrap items-center justify-between gap-1.5">
+                            <span className="text-sm font-extrabold">{cls.label}</span>
+                            {cls.badge && (
+                              <span
+                                className={cn(
+                                  'rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide',
+                                  active
+                                    ? 'bg-[#38bdf8] text-[#050608]'
+                                    : 'border border-[#38bdf8]/40 bg-[#38bdf8]/15 text-[#7dd3fc]'
+                                )}
+                              >
+                                {cls.badge}
+                              </span>
+                            )}
+                          </div>
                           <span
                             className={cn(
-                              'text-[11px]',
+                              'mt-0.5 text-[11px]',
                               active ? 'text-white/80' : 'text-slate-400'
                             )}
                           >
@@ -381,12 +506,93 @@ export function InscripcionClient() {
               {/* Campeonato habilitado */}
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-txt-secondary">
-                  Campeonato habilitado
+                  {isBothRfactor ? 'Campeonatos habilitados (Combo Clase 1 y Clase 2)' : 'Campeonato habilitado'}
                 </label>
-                {matchingChampionships.length === 0 ? (
+                {isBothRfactor ? (
+                  !selectedC1 || !selectedC2 ? (
+                    <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
+                      Para anotarte en ambas clases deben estar habilitadas Clase 1 y Clase 2 desde Admin. Falta habilitar:{' '}
+                      {[
+                        !selectedC1 ? 'Clase 1' : null,
+                        !selectedC2 ? 'Clase 2' : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' y ')}
+                      .
+                    </div>
+                  ) : (
+                    <div className="space-y-3 rounded-2xl border border-[#38bdf8]/35 bg-[#438FCB]/10 p-4">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="rounded-xl border border-white/10 bg-[#161c2a] p-3">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                            Clase 1
+                          </span>
+                          {openC1.length > 1 ? (
+                            <select
+                              value={c1ChampionshipId}
+                              onChange={(e) => setC1ChampionshipId(e.target.value)}
+                              className={cn(FIELD_CLASS, 'mt-1.5 py-2 text-xs sm:text-sm')}
+                            >
+                              {openC1.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.name} ({formatArs(c.entryFeeArs)})
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <p className="mt-1 text-sm font-bold text-[#F2F2F2]">
+                              {selectedC1.name}
+                            </p>
+                          )}
+                          <p className="mt-1 text-xs font-semibold tabular-nums text-slate-300">
+                            {formatArs(selectedC1.entryFeeArs)}
+                          </p>
+                        </div>
+
+                        <div className="rounded-xl border border-white/10 bg-[#161c2a] p-3">
+                          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#38bdf8]">
+                            Clase 2
+                          </span>
+                          {openC2.length > 1 ? (
+                            <select
+                              value={c2ChampionshipId}
+                              onChange={(e) => setC2ChampionshipId(e.target.value)}
+                              className={cn(FIELD_CLASS, 'mt-1.5 py-2 text-xs sm:text-sm')}
+                            >
+                              {openC2.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.name} ({formatArs(c.entryFeeArs)})
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <p className="mt-1 text-sm font-bold text-[#F2F2F2]">
+                              {selectedC2.name}
+                            </p>
+                          )}
+                          <p className="mt-1 text-xs font-semibold tabular-nums text-slate-300">
+                            {formatArs(selectedC2.entryFeeArs)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs">
+                        <span className="font-semibold text-emerald-300">
+                          Descuento por inscribirte en las 2 clases: -{formatArs(discountArs)}
+                        </span>
+                        <span className="text-sm font-extrabold tabular-nums text-[#38bdf8]">
+                          Total combo: {formatArs(totalAmountArs)}
+                        </span>
+                      </div>
+                    </div>
+                  )
+                ) : matchingChampionships.length === 0 ? (
                   <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
                     No hay campeonatos habilitados para inscripción en{' '}
-                    {simulator === 'rFactor' ? `rFactor (${rfactorClass})` : 'AMS'} actualmente.
+                    {simulator === 'rFactor'
+                      ? `rFactor (${rfactorClass === 'C1' ? 'Clase 1' : 'Clase 2'})`
+                      : 'AMS'}{' '}
+                    actualmente.
                   </div>
                 ) : matchingChampionships.length === 1 ? (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#438FCB]/30 bg-[#438FCB]/15 px-4 py-3">
@@ -399,7 +605,7 @@ export function InscripcionClient() {
                         {matchingChampionships[0].raceDay}
                       </p>
                     </div>
-                    <span className="text-sm font-extrabold tabular-nums text-[#E3CD08]">
+                    <span className="text-sm font-extrabold tabular-nums text-[#38bdf8]">
                       {formatArs(matchingChampionships[0].entryFeeArs)}
                     </span>
                   </div>
@@ -542,13 +748,27 @@ export function InscripcionClient() {
             <div className="mt-7 flex flex-col items-stretch justify-between gap-4 rounded-2xl border border-white/10 bg-[#161c2a] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
               <div>
                 <span className="block text-xs text-slate-400">Arancel por transferencia</span>
-                <span className="text-2xl font-bold tabular-nums text-[#E3CD08]">
-                  {selectedChamp ? formatArs(selectedChamp.entryFeeArs) : '—'}
-                </span>
+                {bothReady && discountArs > 0 ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold line-through tabular-nums text-slate-400">
+                      {formatArs(subtotalArs)}
+                    </span>
+                    <span className="text-2xl font-bold tabular-nums text-[#38bdf8]">
+                      {formatArs(totalAmountArs)}
+                    </span>
+                    <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                      -{formatArs(discountArs)} por 2 clases
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-2xl font-bold tabular-nums text-[#38bdf8]">
+                    {canProceed ? formatArs(totalAmountArs) : '—'}
+                  </span>
+                )}
               </div>
               <button
                 type="button"
-                disabled={!selectedChamp}
+                disabled={!canProceed}
                 onClick={goToPaymentStep}
                 className="btn-shimmer inline-flex w-full items-center justify-center rounded-2xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] px-6 py-3 text-sm font-bold text-white shadow-soft transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
@@ -559,7 +779,7 @@ export function InscripcionClient() {
         )}
 
         {/* PASO 2 */}
-        {step === 2 && selectedChamp && (
+        {step === 2 && canProceed && (
           <motion.form
             key="step-2"
             initial={{ opacity: 0, x: 18 }}
@@ -589,9 +809,14 @@ export function InscripcionClient() {
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
                 <div>
                   <span className="block text-xs text-slate-400">Monto exacto a transferir</span>
-                  <span className="text-2xl font-bold tabular-nums text-[#E3CD08] sm:text-3xl">
-                    {formatArs(selectedChamp.entryFeeArs)}
+                  <span className="text-2xl font-bold tabular-nums text-[#38bdf8] sm:text-3xl">
+                    {formatArs(totalAmountArs)}
                   </span>
+                  {bothReady && discountArs > 0 && (
+                    <span className="mt-1 inline-flex rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                      Clase 1 y Clase 2 · Incluye descuento de {formatArs(discountArs)}
+                    </span>
+                  )}
                 </div>
                 <div className="text-left sm:text-right">
                   <span className="block text-xs text-slate-400">Banco / Titular</span>
@@ -741,7 +966,7 @@ export function InscripcionClient() {
                 <span className="block text-[11px] uppercase tracking-widest text-slate-400">
                   Código Único de Inscripción
                 </span>
-                <span className="block break-all text-lg font-bold tracking-wider tabular-nums text-[#E3CD08] sm:text-2xl">
+                <span className="block break-all text-lg font-bold tracking-wider tabular-nums text-[#38bdf8] sm:text-2xl">
                   {confirmed.receiptCode}
                 </span>
               </div>
@@ -768,7 +993,14 @@ export function InscripcionClient() {
               <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
                 <dt className="text-xs text-slate-400">Plataforma / Clase</dt>
                 <dd className="mt-0.5 font-medium text-[#F2F2F2]">
-                  {confirmed.simulator} · {confirmed.raceClass}
+                  {confirmed.simulator} ·{' '}
+                  {confirmed.raceClass === 'C1+C2'
+                    ? 'Clase 1 y Clase 2 (Ambas clases)'
+                    : confirmed.raceClass === 'C1'
+                      ? 'Clase 1'
+                      : confirmed.raceClass === 'C2'
+                        ? 'Clase 2'
+                        : confirmed.raceClass}
                 </dd>
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
@@ -787,7 +1019,7 @@ export function InscripcionClient() {
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#161c2a] p-4">
                 <dt className="text-xs text-slate-400">Método y Monto</dt>
-                <dd className="mt-0.5 font-semibold tabular-nums text-[#E3CD08]">
+                <dd className="mt-0.5 font-semibold tabular-nums text-[#38bdf8]">
                   Transferencia Bancaria · {formatArs(confirmed.amountArs)}
                 </dd>
               </div>
@@ -830,7 +1062,7 @@ export function InscripcionClient() {
 
             <div className="mt-7 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-white/10 bg-[#161c2a] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
               <a
-                href={buildWhatsAppReceiptUrl(confirmed)}
+                href={buildWhatsAppReceiptUrl(confirmed, data.siteContent.whatsappNumber)}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-shimmer inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#25D366] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#1ebe5d] sm:w-auto sm:flex-1"

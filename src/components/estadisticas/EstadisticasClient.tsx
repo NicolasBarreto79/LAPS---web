@@ -286,7 +286,7 @@ function WinsTableSection({
                     <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3">
                       {row.winsAms}
                     </td>
-                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#E3CD08] sm:px-5 sm:py-3 sm:text-base">
+                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#38bdf8] sm:px-5 sm:py-3 sm:text-base">
                       {row.totalWins}
                     </td>
                   </tr>
@@ -413,7 +413,7 @@ function TitlesTableSection({
                     <td
                       className={cn(
                         'px-3 py-2.5 text-right text-sm font-bold tabular-nums sm:px-5 sm:py-3 sm:text-base',
-                        row.totalTitles > 0 ? 'text-[#E3CD08]' : 'text-slate-500'
+                        row.totalTitles > 0 ? 'text-[#38bdf8]' : 'text-slate-500'
                       )}
                     >
                       {row.totalTitles}
@@ -568,7 +568,7 @@ function AppearancesTableSection({
                     <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3">
                       {row.appearancesAms ?? 0}
                     </td>
-                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#E3CD08] sm:px-5 sm:py-3 sm:text-base">
+                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#38bdf8] sm:px-5 sm:py-3 sm:text-base">
                       {row.totalAppearances ?? 0}
                     </td>
                   </tr>

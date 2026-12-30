@@ -166,7 +166,7 @@ export function CinematicHero() {
           className="absolute inset-0 opacity-[0.14]"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(122deg, transparent 0px, transparent 96px, rgba(67, 143, 203, 0.28) 96px, rgba(67, 143, 203, 0.28) 97px, transparent 97px, transparent 210px, rgba(227, 205, 8, 0.12) 210px, rgba(227, 205, 8, 0.12) 211px)',
+              'repeating-linear-gradient(122deg, transparent 0px, transparent 96px, rgba(67, 143, 203, 0.28) 96px, rgba(67, 143, 203, 0.28) 97px, transparent 97px, transparent 210px, rgba(56, 189, 248, 0.16) 210px, rgba(56, 189, 248, 0.16) 211px)',
           }}
         />
         <div
@@ -192,19 +192,19 @@ export function CinematicHero() {
 
           <h1 className="font-hero-display mt-3.5 uppercase tracking-[-0.01em] sm:mt-4">
             <span className="block py-0.5 text-[clamp(1.9rem,4.55vw,4.55rem)] leading-[0.95] text-[#F2F2F2] lg:whitespace-nowrap">
-              <span className="inline-block pr-1 text-[1.12em] text-[#E3CD08] drop-shadow-[0_0_22px_rgba(227,205,8,0.22)]">
+              <span className="inline-block pr-1 text-[1.12em] text-[#38bdf8] drop-shadow-[0_0_22px_rgba(56,189,248,0.28)]">
                 10
               </span>
               AÑOS ININTERRUMPIDOS
             </span>
-            <span className="mt-1 block py-0.5 text-[clamp(1.9rem,4.55vw,4.55rem)] leading-[0.95] text-[#E3CD08] lg:whitespace-nowrap">
+            <span className="mt-1 block py-0.5 text-[clamp(1.9rem,4.55vw,4.55rem)] leading-[0.95] text-[#38bdf8] lg:whitespace-nowrap">
               DE COMPETENCIAS
             </span>
           </h1>
 
           <div
             className="mt-7 sm:mt-9"
-            style={{ filter: 'drop-shadow(0 12px 26px rgba(227, 205, 8, 0.22))' }}
+            style={{ filter: 'drop-shadow(0 12px 26px rgba(56, 189, 248, 0.28))' }}
             onPointerEnter={() => setHelmetBoosted(true)}
             onPointerLeave={() => setHelmetBoosted(false)}
           >
@@ -281,7 +281,7 @@ export function CinematicHero() {
           }`}
           style={{
             background:
-              'radial-gradient(circle, rgba(67, 143, 203, 0.55) 0%, rgba(227, 205, 8, 0.12) 55%, rgba(5, 6, 8, 0) 78%)',
+              'radial-gradient(circle, rgba(67, 143, 203, 0.55) 0%, rgba(56, 189, 248, 0.18) 55%, rgba(5, 6, 8, 0) 78%)',
           }}
         />
         <svg
@@ -322,7 +322,7 @@ export function CinematicHero() {
           <path
             d="M31.2 24.8H54.2C55.1 26.8 55.6 29.2 55.4 32.1C55.2 34.4 54.4 36.5 53.3 38.2H33.5C30.8 38.2 29.2 36.4 29.2 33.8V27.6C29.2 26 30.1 24.8 31.2 24.8Z"
             fill="#050608"
-            stroke="#E3CD08"
+            stroke="#38bdf8"
             strokeWidth="1.8"
             strokeLinejoin="round"
           />
@@ -349,7 +349,7 @@ export function CinematicHero() {
           {/* Ribete inferior amarillo sutil */}
           <path
             d="M15.8 48.2C18.5 50 21.5 50.8 25.5 50.8H46.8C48.4 50.8 49.9 50.1 50.9 48.9"
-            stroke="#E3CD08"
+            stroke="#38bdf8"
             strokeOpacity="0.7"
             strokeWidth="1.3"
             strokeLinecap="round"

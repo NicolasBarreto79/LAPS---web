@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useLapsStore } from '@/components/providers/StoreProvider';
 import { AnimatedTabs } from '@/components/motion/AnimatedTabs';
-import { REGISTRATION_STATUS_LABELS } from '@/config/league';
+import { LEAGUE_CONFIG, REGISTRATION_STATUS_LABELS } from '@/config/league';
 import {
   deleteChampionship,
+  deleteRegistration,
   saveSiteContent,
   setChampionshipRegistrationOpen,
   updateRegistrationStatus,
@@ -18,6 +19,7 @@ import type {
   Championship,
   ChampionshipStatus,
   RaceClass,
+  Registration,
   RegistrationStatus,
   Simulator,
 } from '@/types/laps';
@@ -46,7 +48,7 @@ export function AdminRegistrationsManager({
   const [newSimulator, setNewSimulator] = useState<Simulator>('rFactor');
   const [newRaceClass, setNewRaceClass] = useState<RaceClass>('C1');
   const [newRaceDay, setNewRaceDay] = useState('Lunes 22:00 hs');
-  const [newFee, setNewFee] = useState('15000');
+  const [newFee, setNewFee] = useState('8500');
   const [newDescription, setNewDescription] = useState('');
 
   // Bloque 1: Editar inscripción existente inline
@@ -69,6 +71,9 @@ export function AdminRegistrationsManager({
     data.siteContent.skinTemplatesRfactorUrl || ''
   );
   const [tplAms, setTplAms] = useState(data.siteContent.skinTemplatesAmsUrl || '');
+  const [whatsappNum, setWhatsappNum] = useState(
+    data.siteContent.whatsappNumber || LEAGUE_CONFIG.whatsappNumber
+  );
 
   // Bloque 3: Comprobantes y transferencias
   const [regFilter, setRegFilter] = useState<'all' | RegistrationStatus>('all');
@@ -81,6 +86,7 @@ export function AdminRegistrationsManager({
     setBankHolder(data.siteContent.bankHolder || '');
     setTplRfactor(data.siteContent.skinTemplatesRfactorUrl || '');
     setTplAms(data.siteContent.skinTemplatesAmsUrl || '');
+    setWhatsappNum(data.siteContent.whatsappNumber || LEAGUE_CONFIG.whatsappNumber);
   }, [data.siteContent]);
 
   const sortedChamps = useMemo(
@@ -111,7 +117,7 @@ export function AdminRegistrationsManager({
     setNewSimulator('rFactor');
     setNewRaceClass('C1');
     setNewRaceDay('Lunes 22:00 hs');
-    setNewFee('15000');
+    setNewFee('8500');
     setNewDescription('');
   };
 
@@ -267,6 +273,7 @@ export function AdminRegistrationsManager({
   };
 
   const handleSavePaymentAndTemplates = async () => {
+    const cleanWa = whatsappNum.replace(/\D/g, '') || LEAGUE_CONFIG.whatsappNumber;
     const { saved } = saveSiteContent({
       ...data.siteContent,
       bankAlias: bankAlias.trim(),
@@ -275,6 +282,7 @@ export function AdminRegistrationsManager({
       bankHolder: bankHolder.trim(),
       skinTemplatesRfactorUrl: tplRfactor.trim(),
       skinTemplatesAmsUrl: tplAms.trim(),
+      whatsappNumber: cleanWa,
     });
     const sync = await waitForServerSync();
     await refresh();
@@ -284,9 +292,26 @@ export function AdminRegistrationsManager({
     }
     onFlash(
       saved
-        ? 'Datos de transferencia y templates guardados.'
+        ? 'Datos de transferencia, WhatsApp y templates guardados.'
         : 'No se pudieron guardar los datos.'
     );
+  };
+
+  const handleDeleteRegistration = async (reg: Registration) => {
+    const ok = window.confirm(
+      `¿Eliminar la inscripción de "${reg.pilotName}" (${reg.receiptCode})? Esta acción no se puede deshacer.`
+    );
+    if (!ok) return;
+    try {
+      await deleteRegistration(reg.id);
+      await refresh();
+      onFlash(`Inscripción de "${reg.pilotName}" eliminada.`);
+    } catch (err) {
+      await refresh();
+      onFlash(
+        err instanceof Error ? err.message : 'No se pudo eliminar la inscripción.'
+      );
+    }
   };
 
   const handleReviewRegistration = async (id: string, status: RegistrationStatus) => {
@@ -691,10 +716,10 @@ export function AdminRegistrationsManager({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-slate-900">
-              Datos de transferencia y templates
+              Datos de transferencia, WhatsApp y templates
             </h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              Alias, CBU, banco, titular y enlaces de templates enviados para skin personalizado.
+              Alias, CBU, banco, titular, número de WhatsApp (comprobantes y ayuda) y enlaces de templates.
             </p>
           </div>
           <button
@@ -751,6 +776,21 @@ export function AdminRegistrationsManager({
                   className={INPUT_CLASS}
                 />
               </label>
+              <label className="block space-y-1 sm:col-span-2">
+                <span className="text-[11px] font-semibold text-slate-700">
+                  Número de WhatsApp de la liga (comprobantes y ayuda)
+                </span>
+                <input
+                  type="text"
+                  value={whatsappNum}
+                  onChange={(e) => setWhatsappNum(e.target.value)}
+                  placeholder="Ej: 5491138452090"
+                  className={cn(INPUT_CLASS, 'tabular-nums')}
+                />
+                <span className="block text-[11px] text-slate-500">
+                  Formato internacional sin + ni espacios (código de país + área + número). Se usa en el botón de comprobante y en todos los botones de WhatsApp.
+                </span>
+              </label>
               <label className="block space-y-1">
                 <span className="text-[11px] font-semibold text-slate-700">
                   Link templates rFactor (C1 / C2)
@@ -782,7 +822,7 @@ export function AdminRegistrationsManager({
                 onClick={() => void handleSavePaymentAndTemplates()}
                 className="rounded-xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] px-4 py-2 text-xs font-bold text-white hover:opacity-95"
               >
-                Guardar datos de pago y templates
+                Guardar datos de pago, WhatsApp y templates
               </button>
             </div>
           </div>
@@ -855,7 +895,10 @@ export function AdminRegistrationsManager({
                         {reg.pilotName}
                       </h3>
                       <p className="text-xs text-slate-600">
-                        {reg.championshipName} · {reg.simulator} · {reg.raceClass}
+                        {reg.championshipName} · {reg.simulator} ·{' '}
+                        {reg.raceClass === 'C1+C2'
+                          ? 'C1 + C2 (Ambas clases)'
+                          : reg.raceClass}
                         {vehicleLabel ? ` · ${vehicleLabel}` : ''}
                       </p>
                       <p className="mt-0.5 text-xs text-slate-500">
@@ -907,6 +950,16 @@ export function AdminRegistrationsManager({
                       className="flex-1 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white sm:flex-none"
                     >
                       Rechazar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteRegistration(reg)}
+                      aria-label={`Eliminar inscripción de ${reg.pilotName}`}
+                      title="Eliminar inscripción"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-600 hover:text-white"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Eliminar</span>
                     </button>
                   </div>
                 </article>

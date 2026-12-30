@@ -9,12 +9,10 @@ import { AdminHistoricalManager } from '@/components/admin/AdminHistoricalManage
 import { AdminHomeBannersManager } from '@/components/admin/AdminHomeBannersManager';
 import { AdminRegistrationsManager } from '@/components/admin/AdminRegistrationsManager';
 import { AdminSectionAccordion } from '@/components/admin/AdminSectionAccordion';
-import { AdminSessionsManager } from '@/components/admin/AdminSessionsManager';
 import { AdminSiteContentManager } from '@/components/admin/AdminSiteContentManager';
 import { AdminUpcomingSeasonsManager } from '@/components/admin/AdminUpcomingSeasonsManager';
 
 type SectionKey =
-  | 'sessions'
   | 'championships'
   | 'banners'
   | 'upcomingSeasons'
@@ -30,7 +28,6 @@ export function AdminDashboardClient() {
 
   // Todas las secciones minimizadas por defecto para un panel simple y claro
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
-    sessions: false,
     championships: false,
     banners: false,
     upcomingSeasons: false,
@@ -47,7 +44,6 @@ export function AdminDashboardClient() {
 
   const minimizeAll = () => {
     setOpenSections({
-      sessions: false,
       championships: false,
       banners: false,
       upcomingSeasons: false,
@@ -72,14 +68,6 @@ export function AdminDashboardClient() {
     () => data.registrations.filter((r) => r.status === 'pending_review').length,
     [data.registrations]
   );
-
-  const resultSeasonCount = useMemo(() => {
-    const set = new Set<string>([
-      ...data.resultSeasons.map((s) => s.toUpperCase()),
-      ...data.resultRounds.map((r) => r.seasonCode.toUpperCase()),
-    ]);
-    return set.size;
-  }, [data.resultSeasons, data.resultRounds]);
 
   const openRegCount = useMemo(
     () => data.championships.filter((c) => c.registrationOpen === true && c.status !== 'finished').length,
@@ -156,17 +144,6 @@ export function AdminDashboardClient() {
       {/* Todas las secciones en una misma página, minimizadas por defecto */}
       <div className="mt-5 space-y-4">
         <AdminSectionAccordion
-          title="Resultados por Fecha"
-          subtitle="Entrá a cada temporada para editar las 4 fechas, guardar todo y publicarlas juntas."
-          badge={`${resultSeasonCount} ${resultSeasonCount === 1 ? 'temporada' : 'temporadas'}`}
-          badgeTone="blue"
-          open={openSections.sessions}
-          onToggle={() => toggleSection('sessions')}
-        >
-          <AdminSessionsManager onFlash={flash} />
-        </AdminSectionAccordion>
-
-        <AdminSectionAccordion
           title="Campeonatos"
           subtitle="Editá detalles, imagen o tabla manual de cada clase y volvé a publicar."
           badge={`${data.championships.length} campeonatos`}
@@ -179,8 +156,8 @@ export function AdminDashboardClient() {
 
         <AdminSectionAccordion
           title="Banners de Inicio"
-          subtitle="Editá el carrusel principal de portada, el video destacado de YouTube y los sponsors."
-          badge={`${data.homeBanners.length} banners · ${data.sponsors.length} sponsors`}
+          subtitle="Editá el carrusel principal de portada y el video destacado de YouTube."
+          badge={`${data.homeBanners.length} ${data.homeBanners.length === 1 ? 'banner' : 'banners'}`}
           badgeTone={data.homeBanners.length > 0 ? 'emerald' : 'slate'}
           open={openSections.banners}
           onToggle={() => toggleSection('banners')}
@@ -189,8 +166,8 @@ export function AdminDashboardClient() {
         </AdminSectionAccordion>
 
         <AdminSectionAccordion
-          title="Próximos Campeonatos (Inicio)"
-          subtitle="Editá las tarjetas 'INSCRIBITE A LA NUEVA TEMPORADA' con foto del auto/mod, horario y calendario por fecha."
+          title="Calendario y Próximos Campeonatos"
+          subtitle="Editá las fechas, circuitos, horarios y tarjetas visibles en /calendario e Inicio."
           badge={`${publishedUpcomingCount} publicados`}
           badgeTone={publishedUpcomingCount > 0 ? 'emerald' : 'slate'}
           open={openSections.upcomingSeasons}

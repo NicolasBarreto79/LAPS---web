@@ -614,14 +614,13 @@ export async function fetchStoreData(): Promise<LapsStoreSnapshot> {
             }
             return hydrated;
           }
-          // Si el servidor aún no tiene archivo, migrar silenciosamente los cambios previos de esta PC (si es Admin)
+          // Si el servidor aún no tiene datos, usar snapshot local solo en memoria sin auto-subir como usuario anónimo
           const raw = window.localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const localHydrated = hydrateStoreSnapshot(
               JSON.parse(raw) as Partial<LapsStoreSnapshot>
             );
             memoryStoreCache = localHydrated;
-            void syncSnapshotToServer(localHydrated);
             return localHydrated;
           }
         }
@@ -901,40 +900,6 @@ export async function submitRegistration(
     createdAt: new Date().toISOString(),
   };
 
-  let templateDelivery: TemplateDeliveryResult | undefined;
-  if (input.skinChoice === 'custom_skin' && typeof window !== 'undefined') {
-    const storeNow = loadLocalStore();
-    const templateUrl =
-      input.simulator === 'Automobilista'
-        ? storeNow.siteContent.skinTemplatesAmsUrl
-        : storeNow.siteContent.skinTemplatesRfactorUrl;
-    try {
-      const res = await fetch('/api/registrations/send-templates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: registration.email,
-          pilotName: registration.pilotName,
-          receiptCode: registration.receiptCode,
-          simulator: registration.simulator,
-          raceClass: registration.raceClass,
-          championshipName: registration.championshipName,
-          templateUrl,
-        }),
-      });
-      const payload = (await res.json()) as TemplateDeliveryResult;
-      templateDelivery = { ...payload, templateUrl: payload.templateUrl || templateUrl };
-      registration.templatesEmailSent = Boolean(payload.sent);
-    } catch {
-      templateDelivery = {
-        sent: false,
-        mode: 'email_error',
-        templateUrl,
-        message: 'No se pudo conectar para enviar el correo con templates.',
-      };
-    }
-  }
-
   if (isSupabaseConfigured()) {
     const supabase = createSupabaseBrowserClient();
     if (supabase) {
@@ -960,24 +925,60 @@ export async function submitRegistration(
         store.registrations = [registration, ...store.registrations];
         saveLocalStore(store);
       }
-      return { registration, warning, templateDelivery };
+    }
+  } else {
+    const store = loadLocalStore();
+    store.registrations = [registration, ...store.registrations];
+    saveLocalStore(store);
+    if (typeof window !== 'undefined') {
+      try {
+        const regRes = await fetch('/api/store/registration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(registration),
+        });
+        if (!regRes.ok) {
+          warning = `No se pudo sincronizar la inscripción en el servidor (HTTP ${regRes.status}).`;
+        }
+      } catch {
+        warning = 'No se pudo conectar con el servidor para guardar la inscripción.';
+      }
     }
   }
 
-  const store = loadLocalStore();
-  store.registrations = [registration, ...store.registrations];
-  saveLocalStore(store);
-  if (typeof window !== 'undefined') {
+  let templateDelivery: TemplateDeliveryResult | undefined;
+  if (input.skinChoice === 'custom_skin' && typeof window !== 'undefined') {
+    const storeNow = loadLocalStore();
+    const templateUrl =
+      input.simulator === 'Automobilista'
+        ? storeNow.siteContent.skinTemplatesAmsUrl
+        : storeNow.siteContent.skinTemplatesRfactorUrl;
     try {
-      await fetch('/api/store/registration', {
+      const res = await fetch('/api/registrations/send-templates', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(registration),
+        body: JSON.stringify({
+          email: registration.email,
+          pilotName: registration.pilotName,
+          receiptCode: registration.receiptCode,
+          simulator: registration.simulator,
+          raceClass: registration.raceClass,
+          championshipName: registration.championshipName,
+        }),
       });
+      const payload = (await res.json()) as TemplateDeliveryResult;
+      templateDelivery = { ...payload, templateUrl: payload.templateUrl || templateUrl };
+      registration.templatesEmailSent = Boolean(payload.sent);
     } catch {
-      // Ignorar si no hay red momentánea
+      templateDelivery = {
+        sent: false,
+        mode: 'email_error',
+        templateUrl,
+        message: 'No se pudo conectar para enviar el correo con templates.',
+      };
     }
   }
+
   return { registration, warning, templateDelivery };
 }
 
@@ -1003,6 +1004,24 @@ export async function updateRegistrationStatus(
     reg.id === id ? { ...reg, status, adminNotes, reviewedAt } : reg
   );
   saveLocalStore(store);
+}
+
+export async function deleteRegistration(id: string): Promise<void> {
+  if (isSupabaseConfigured()) {
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.from('registrations').delete().eq('id', id);
+      return;
+    }
+  }
+
+  const store = loadLocalStore();
+  store.registrations = store.registrations.filter((reg) => reg.id !== id);
+  saveLocalStore(store);
+  const sync = await waitForServerSync();
+  if (!sync.ok) {
+    throw new Error(sync.error || 'No se pudo eliminar la inscripción en el servidor.');
+  }
 }
 
 export async function upsertChampionship(champ: Championship): Promise<Championship> {

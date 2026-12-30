@@ -379,12 +379,14 @@ export const DEFAULT_SITE_CONTENT: SiteContentSettings = {
   bankCbu: LEAGUE_CONFIG.bankTransfer.cbu,
   bankHolder: LEAGUE_CONFIG.bankTransfer.holder,
   bankName: LEAGUE_CONFIG.bankTransfer.bankName,
+  whatsappNumber: LEAGUE_CONFIG.whatsappNumber,
 };
 
 export const NAV_LINKS = [
   { href: '/', label: 'Inicio' },
   { href: '/campeonatos', label: 'Campeonatos' },
-  { href: '/resultados', label: 'Resultados' },
+  { href: '/calendario', label: 'Calendario' },
+  { href: '/live-timing', label: 'Live Timing' },
   { href: '/estadisticas', label: 'Estadísticas' },
   { href: '/inscripcion', label: 'Inscripción' },
   { href: '/admin', label: 'Admin' },

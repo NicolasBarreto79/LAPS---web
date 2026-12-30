@@ -262,7 +262,7 @@ export function HomeChampionshipsSnapshot() {
                               <td className="px-2 py-2 text-center tabular-nums text-slate-300">
                                 {row.wins}
                               </td>
-                              <td className="px-2.5 py-2 text-right font-extrabold tabular-nums text-[#E3CD08]">
+                              <td className="px-2.5 py-2 text-right font-extrabold tabular-nums text-[#38bdf8]">
                                 {row.points}
                               </td>
                             </tr>

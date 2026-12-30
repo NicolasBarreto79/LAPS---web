@@ -413,7 +413,7 @@ export function CampeonatosClient() {
                             <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-4">
                               {row.fastestLaps}
                             </td>
-                            <td className="px-3 py-2.5 text-right text-sm font-extrabold tabular-nums text-[#E3CD08] sm:px-4 sm:text-base">
+                            <td className="px-3 py-2.5 text-right text-sm font-extrabold tabular-nums text-[#38bdf8] sm:px-4 sm:text-base">
                               {row.points}
                             </td>
                           </tr>
@@ -447,6 +447,7 @@ export function CampeonatosClient() {
                     </p>
                     <Link
                       href="/admin"
+                      prefetch={false}
                       className="mt-6 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-transform hover:-translate-y-0.5"
                     >
                       Ir a Admin

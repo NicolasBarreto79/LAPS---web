@@ -49,6 +49,11 @@ export function generateReceiptCode(seasonCode: string = LEAGUE_CONFIG.currentSe
   return `LAPS-${cleanSeason}-${randomPart}`;
 }
 
+function normalizeWhatsAppNumber(override?: string): string {
+  const cleaned = (override || '').replace(/\D/g, '');
+  return cleaned || LEAGUE_CONFIG.whatsappNumber;
+}
+
 export function buildWhatsAppReceiptUrl(
   registration: Pick<
     Registration,
@@ -63,7 +68,8 @@ export function buildWhatsAppReceiptUrl(
     | 'amountArs'
     | 'transferReference'
     | 'receiptFileName'
-  >
+  >,
+  whatsappNumber?: string
 ): string {
   const vehicleInfo = [
     registration.carModel || null,
@@ -78,12 +84,17 @@ export function buildWhatsAppReceiptUrl(
         ? 'Skin extra de la liga'
         : null;
 
+  const raceClassLabel =
+    registration.raceClass === 'C1+C2'
+      ? 'C1 + C2 (Ambas clases)'
+      : registration.raceClass;
+
   const lines = [
     '*COMPROBANTE DE INSCRIPCION - L.A.P.S.*',
     `Codigo: ${registration.receiptCode}`,
     `Piloto: ${registration.pilotName}`,
     `Campeonato: ${registration.championshipName}`,
-    `Plataforma: ${registration.simulator} | Clase: ${registration.raceClass}`,
+    `Plataforma: ${registration.simulator} | Clase: ${raceClassLabel}`,
     vehicleInfo ? `Numero de auto: ${vehicleInfo}` : null,
     skinLabel ? `Skin: ${skinLabel}` : null,
     `Pago: Transferencia Bancaria - ${formatArs(registration.amountArs)}`,
@@ -95,14 +106,17 @@ export function buildWhatsAppReceiptUrl(
   ].filter(Boolean);
 
   const text = encodeURIComponent(lines.join('\n'));
-  return `https://wa.me/${LEAGUE_CONFIG.whatsappNumber}?text=${text}`;
+  return `https://wa.me/${normalizeWhatsAppNumber(whatsappNumber)}?text=${text}`;
 }
 
-export function buildWhatsAppDirectUrl(message?: string): string {
+export function buildWhatsAppDirectUrl(
+  message?: string,
+  whatsappNumber?: string
+): string {
   const defaultMsg =
     message ||
     'Hola L.A.P.S., quiero consultar sobre los campeonatos individuales e inscripciones por transferencia bancaria.';
-  return `https://wa.me/${LEAGUE_CONFIG.whatsappNumber}?text=${encodeURIComponent(defaultMsg)}`;
+  return `https://wa.me/${normalizeWhatsAppNumber(whatsappNumber)}?text=${encodeURIComponent(defaultMsg)}`;
 }
 
 /**

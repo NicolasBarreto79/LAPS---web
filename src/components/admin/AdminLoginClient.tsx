@@ -78,7 +78,7 @@ export function AdminLoginClient() {
           </h1>
           <p className="mt-2 text-xs text-slate-400">
             Ingresá con tu correo y contraseña de administrador para gestionar campeonatos,
-            resultados, banners, textos y transferencias.
+            banners, textos y transferencias.
           </p>
         </div>
 

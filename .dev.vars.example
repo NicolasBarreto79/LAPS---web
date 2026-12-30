@@ -1,0 +1,11 @@
+# Secretos locales para `opennextjs-cloudflare preview` / `wrangler dev`.
+# Copiar como `.dev.vars` (está ignorado por git). NUNCA commitear valores reales.
+# En producción configurar con: `npx wrangler secret put <NOMBRE>`.
+
+LAPS_ADMIN_EMAIL=admin@laps.com.ar
+LAPS_ADMIN_PASSWORD=reemplazar-con-clave-segura-min-12-chars
+LAPS_ADMIN_SECRET=reemplazar-con-cadena-aleatoria-minimo-32-caracteres-hex
+
+# Envío de templates de pintura (opcional)
+RESEND_API_KEY=
+LAPS_FROM_EMAIL=L.A.P.S. <onboarding@resend.dev>

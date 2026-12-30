@@ -143,7 +143,7 @@ export function PosicionesClient() {
                         <strong className="tabular-nums text-[#F2F2F2]">{driver.fastestLaps}</strong> VR
                       </span>
                     </div>
-                    <span className="text-2xl font-bold tabular-nums text-[#E3CD08]">
+                    <span className="text-2xl font-bold tabular-nums text-[#38bdf8]">
                       {driver.points} <span className="text-xs font-medium text-slate-400">PTS</span>
                     </span>
                   </div>
@@ -282,7 +282,7 @@ export function PosicionesClient() {
                     <td className="px-3 py-2.5 text-right tabular-nums text-slate-300 sm:px-5 sm:py-3.5">
                       {row.fastestLaps}
                     </td>
-                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#E3CD08] sm:px-5 sm:py-3.5 sm:text-base">
+                    <td className="px-3 py-2.5 text-right text-sm font-bold tabular-nums text-[#38bdf8] sm:px-5 sm:py-3.5 sm:text-base">
                       {row.points}
                     </td>
                   </tr>

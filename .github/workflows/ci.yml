@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Build OpenNext Cloudflare Worker
+        run: npm run cf:build
+
+      - name: Check Worker gzip size against Cloudflare Free limit (3 MB)
+        run: |
+          OUTPUT=$(npx wrangler deploy --dry-run --outdir .open-next/dry-run-out 2>&1)
+          echo "$OUTPUT"
+          node -e "
+            const output = process.argv[1] || '';
+            const m = /gzip:\s*([\d.]+)\s*KiB/i.exec(output);
+            if (!m) { console.error('Could not parse gzip size from wrangler dry-run output'); process.exit(1); }
+            const gzipKiB = Number(m[1]);
+            console.log('Measured Worker gzip:', gzipKiB, 'KiB / Limit: 3072 KiB');
+            if (gzipKiB > 3072) { console.error('Worker exceeds Cloudflare Workers Free 3 MB gzip limit!'); process.exit(1); }
+          " "$OUTPUT"
+
+      - name: Prepare ephemeral local D1 & dev vars
+        run: |
+          cat > .dev.vars << 'EOF'
+          LAPS_ADMIN_EMAIL=admin@laps.com.ar
+          LAPS_ADMIN_PASSWORD=ci-test-admin-password-2026
+          LAPS_ADMIN_SECRET=ci-test-secret-key-with-at-least-32-characters-0001
+          EOF
+          npm run db:migrate:local
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E against local Cloudflare Workers preview
+        env:
+          E2E_ADMIN_EMAIL: admin@laps.com.ar
+          E2E_ADMIN_PASSWORD: ci-test-admin-password-2026
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:8787
+        run: |
+          npx opennextjs-cloudflare preview --port 8787 &
+          PREVIEW_PID=$!
+          trap "kill $PREVIEW_PID || true" EXIT
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:8787/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

@@ -117,7 +117,7 @@ export function NextRaceCountdown() {
               : `${state.dayName} · ${state.classLabel} (${state.simulator})`
             : 'Cargando cronograma...'}
         </span>
-        <span className="font-bold tabular-nums text-[#E3CD08]">
+        <span className="font-bold tabular-nums text-[#38bdf8]">
           {state?.isLive ? 'Termina 00:00 hs' : '22:00 a 00:00 hs'}
         </span>
       </div>

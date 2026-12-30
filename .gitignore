@@ -1,5 +1,8 @@
 node_modules
 .next
+.open-next/
+.wrangler/
+.dev.vars
 out
 build
 .env
@@ -10,3 +13,6 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 .laps-data/
+playwright-report/
+test-results/
+backups/

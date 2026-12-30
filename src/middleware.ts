@@ -8,6 +8,28 @@ function hasSupabaseEnv(): boolean {
   return Boolean(url && key && url.startsWith('http'));
 }
 
+function sameOriginRedirect(
+  request: NextRequest,
+  pathWithQuery: string,
+  sourceResponse?: NextResponse
+): NextResponse {
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const proto =
+    request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() ||
+    request.nextUrl.protocol.replace(/:$/, '') ||
+    'http';
+  const origin = host ? `${proto}://${host}` : request.nextUrl.origin;
+  const target = new URL(pathWithQuery, origin);
+
+  const redirect = NextResponse.redirect(target, 307);
+  if (sourceResponse) {
+    sourceResponse.cookies.getAll().forEach((cookie) => {
+      redirect.cookies.set(cookie);
+    });
+  }
+  return redirect;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -52,15 +74,17 @@ export async function middleware(request: NextRequest) {
 
     if (isLoginRoute) {
       if (isAuthed) {
-        return NextResponse.redirect(new URL('/admin', request.url));
+        return sameOriginRedirect(request, '/admin', response);
       }
       return response;
     }
 
     if (!isAuthed) {
-      const loginUrl = new URL('/admin/login', request.url);
-      loginUrl.searchParams.set('next', pathname);
-      return NextResponse.redirect(loginUrl);
+      return sameOriginRedirect(
+        request,
+        `/admin/login?next=${encodeURIComponent(pathname)}`,
+        response
+      );
     }
 
     return response;
@@ -68,15 +92,16 @@ export async function middleware(request: NextRequest) {
 
   if (isLoginRoute) {
     if (localSession) {
-      return NextResponse.redirect(new URL('/admin', request.url));
+      return sameOriginRedirect(request, '/admin');
     }
     return NextResponse.next();
   }
 
   if (!localSession) {
-    const loginUrl = new URL('/admin/login', request.url);
-    loginUrl.searchParams.set('next', pathname);
-    return NextResponse.redirect(loginUrl);
+    return sameOriginRedirect(
+      request,
+      `/admin/login?next=${encodeURIComponent(pathname)}`
+    );
   }
 
   return NextResponse.next();

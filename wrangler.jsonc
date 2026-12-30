@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "laps-simracing-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-05-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LAPS_KV",
+      "id": "9fccad5cd68f4d459f3dd9625f74285e"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "LAPS_DB",
+      "database_name": "laps-simracing-db",
+      "database_id": "bbc2b116-edf4-4171-b181-4c4309d6254c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_LAPS_WHATSAPP": "5491138452090",
+    "NEXT_PUBLIC_LAPS_INSTAGRAM": "https://instagram.com/lapssimracing",
+    "NEXT_PUBLIC_LAPS_YOUTUBE": "https://www.youtube.com/@cristianpaduan518",
+    "NEXT_PUBLIC_LAPS_YOUTUBE_C2_AMS": "https://www.youtube.com/@cristianpaduan518",
+    "NEXT_PUBLIC_LAPS_YOUTUBE_C1": "https://www.youtube.com/channel/UCjwouOh8H9pI2_O40Dd5FkQ",
+    "NEXT_PUBLIC_LAPS_FACEBOOK": "https://www.facebook.com/share/g/1Jvh4HZwUH/"
+  }
+}

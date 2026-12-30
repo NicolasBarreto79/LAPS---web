@@ -39,7 +39,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'L.A.P.S. — Liga Argentina de Pilotos de Simuladores',
   description:
-    'Plataforma oficial de L.A.P.S. para rFactor y Automobilista. Campeonatos individuales, tabla de posiciones, resultados semanales, sanciones, estadísticas históricas e inscripciones por transferencia bancaria.',
+    'Plataforma oficial de L.A.P.S. para rFactor y Automobilista. Campeonatos individuales, tabla de posiciones, estadísticas históricas e inscripciones por transferencia bancaria.',
   icons: {
     icon: '/images/laps-logo.png',
     apple: '/images/laps-logo.png',

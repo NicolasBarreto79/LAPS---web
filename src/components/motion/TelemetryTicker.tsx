@@ -16,8 +16,9 @@ const ITEMS: TickerItem[] = [
   { tag: 'MARTES', label: 'Clase 2 (C2) · 22:00 hs ARG', href: '/campeonatos' },
   { tag: 'JUEVES', label: 'Copa Automobilista · 22:00 hs ARG', href: '/campeonatos' },
   { tag: 'REGLA', label: 'Competencia 100% individual por piloto', href: '/campeonatos' },
+  { tag: 'CALENDARIO', label: 'Fechas, circuitos y horarios oficiales de cada clase', href: '/calendario' },
+  { tag: 'LIVE TIMING', label: 'Tiempos en vivo y récords de pista actualizados', href: '/live-timing' },
   { tag: 'HISTORIAL', label: 'ROC · Silver · Turismo Promocional T1–T56', href: '/estadisticas' },
-  { tag: 'SEMANAL', label: 'Resultados, vuelta rápida y sanciones oficiales', href: '/resultados' },
   { tag: 'PAGO', label: 'Inscripción exclusiva por transferencia bancaria', href: '/inscripcion' },
 ];
 

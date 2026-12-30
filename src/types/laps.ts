@@ -2,6 +2,8 @@ export type Simulator = 'rFactor' | 'Automobilista';
 
 export type RaceClass = 'C1' | 'C2' | 'Automobilista';
 
+export type RegistrationClass = RaceClass | 'C1+C2';
+
 export type HistoricalClass = 'C1' | 'C2';
 
 export type ChampionshipStatus = 'active' | 'upcoming' | 'finished';
@@ -235,7 +237,7 @@ export interface Registration {
   email: string;
   whatsapp: string;
   simulator: Simulator;
-  raceClass: RaceClass;
+  raceClass: RegistrationClass;
   carModel: string;
   carNumber: number;
   skinChoice?: SkinChoice;
@@ -258,7 +260,7 @@ export interface CreateRegistrationInput {
   email: string;
   whatsapp: string;
   simulator: Simulator;
-  raceClass: RaceClass;
+  raceClass: RegistrationClass;
   carModel?: string;
   carNumber?: number | null;
   skinChoice: SkinChoice;
@@ -330,6 +332,7 @@ export interface SiteContentSettings {
   bankCbu: string;
   bankHolder: string;
   bankName: string;
+  whatsappNumber: string;
 }
 
 export type ChampionshipDisplayMode = 'image' | 'manual' | 'both';

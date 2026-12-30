@@ -1,8 +1,15 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from '@/lib/admin-auth';
-import { clearServerStore, readServerStore, writeServerStore } from '@/lib/server-store';
+import {
+  clearServerStore,
+  getStoreBackendName,
+  readServerStore,
+  writeServerStore,
+} from '@/lib/server-store';
 import type { LapsStoreSnapshot } from '@/types/laps';
+
+const MAX_STORE_PAYLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
 
 function hasSupabaseEnv(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -40,11 +47,23 @@ async function isAuthorizedAdmin(request: NextRequest): Promise<boolean> {
   return false;
 }
 
-export async function GET() {
-  const snapshot = await readServerStore();
+export async function GET(request: NextRequest) {
+  const isAdmin = await isAuthorizedAdmin(request);
+  const [snapshot, backend] = await Promise.all([
+    readServerStore({ includeRegistrations: isAdmin }),
+    getStoreBackendName(),
+  ]);
+
   return NextResponse.json(
     { exists: Boolean(snapshot), snapshot },
-    { headers: { 'Cache-Control': 'no-store' } }
+    {
+      headers: {
+        'Cache-Control': isAdmin
+          ? 'private, no-store'
+          : 'public, max-age=15, stale-while-revalidate=60',
+        'X-Laps-Store': backend,
+      },
+    }
   );
 }
 
@@ -56,9 +75,31 @@ export async function PUT(request: NextRequest) {
     );
   }
 
+  const contentLength = Number(request.headers.get('content-length') || 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_STORE_PAYLOAD_BYTES) {
+    return NextResponse.json(
+      { ok: false, error: 'El paquete de datos excede el límite permitido (15 MB).' },
+      { status: 413 }
+    );
+  }
+
+  let bodyText: string;
+  try {
+    bodyText = await request.text();
+  } catch {
+    return NextResponse.json({ ok: false, error: 'No se pudo leer la solicitud.' }, { status: 400 });
+  }
+
+  if (bodyText.length > MAX_STORE_PAYLOAD_BYTES) {
+    return NextResponse.json(
+      { ok: false, error: 'El paquete de datos excede el límite permitido (15 MB).' },
+      { status: 413 }
+    );
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(bodyText);
   } catch {
     return NextResponse.json({ ok: false, error: 'JSON inválido.' }, { status: 400 });
   }

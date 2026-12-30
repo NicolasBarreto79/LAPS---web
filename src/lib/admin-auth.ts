@@ -1,23 +1,65 @@
+import { getEnvValue, getSafeCloudflareEnv } from './cloudflare-context';
+
 export const ADMIN_SESSION_COOKIE = 'laps_admin_session';
 export const LEGACY_DEMO_COOKIE = 'laps_demo_admin';
 export const ADMIN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 días
 
-const DEFAULT_ADMIN_EMAIL = 'admin@laps.com.ar';
-const DEFAULT_ADMIN_PASSWORD = 'laps2026';
-const DEFAULT_SESSION_SECRET = 'laps-local-admin-secret-change-in-prod';
+const DEFAULT_DEV_EMAIL = 'admin@laps.com.ar';
+const DEFAULT_DEV_PASSWORD = 'laps2026';
+const DEFAULT_DEV_SECRET = 'laps-local-dev-only-secret-do-not-use-in-prod-012345';
+
+const MIN_PROD_PASSWORD_LENGTH = 10;
+const MIN_PROD_SECRET_LENGTH = 32;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-export function getAdminCredentials(): { email: string; password: string } {
+export interface AdminConfigStatus {
+  configured: boolean;
+  email: string;
+  password: string;
+  secret: string;
+  isProductionFallbackDisabled: boolean;
+}
+
+async function resolveAdminConfig(): Promise<AdminConfigStatus> {
+  const cfEnv = await getSafeCloudflareEnv();
+  const rawEmail = getEnvValue(cfEnv, 'LAPS_ADMIN_EMAIL')?.trim().toLowerCase();
+  const rawPassword = getEnvValue(cfEnv, 'LAPS_ADMIN_PASSWORD');
+  const rawSecret = getEnvValue(cfEnv, 'LAPS_ADMIN_SECRET');
+  const allowLocalDefaults = getEnvValue(cfEnv, 'LAPS_ALLOW_LOCAL_DEFAULT_AUTH') === 'true';
+
+  const isProd = process.env.NODE_ENV === 'production';
+
+  if (isProd && !allowLocalDefaults) {
+    const valid = Boolean(
+      rawEmail &&
+        rawPassword &&
+        rawPassword.length >= MIN_PROD_PASSWORD_LENGTH &&
+        rawSecret &&
+        rawSecret.length >= MIN_PROD_SECRET_LENGTH
+    );
+    return {
+      configured: valid,
+      email: rawEmail ?? '',
+      password: rawPassword ?? '',
+      secret: rawSecret ?? '',
+      isProductionFallbackDisabled: true,
+    };
+  }
+
   return {
-    email: (process.env.LAPS_ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase(),
-    password: process.env.LAPS_ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD,
+    configured: true,
+    email: rawEmail || DEFAULT_DEV_EMAIL,
+    password: rawPassword || DEFAULT_DEV_PASSWORD,
+    secret: rawSecret || DEFAULT_DEV_SECRET,
+    isProductionFallbackDisabled: false,
   };
 }
 
-function getSessionSecret(): string {
-  return process.env.LAPS_ADMIN_SECRET || DEFAULT_SESSION_SECRET;
+export async function isAdminAuthConfigured(): Promise<boolean> {
+  const cfg = await resolveAdminConfig();
+  return cfg.configured;
 }
 
 function timingSafeEqualString(a: string, b: string): boolean {
@@ -31,11 +73,16 @@ function timingSafeEqualString(a: string, b: string): boolean {
   return diff === 0;
 }
 
-export function verifyAdminCredentials(email: string, password: string): boolean {
-  const expected = getAdminCredentials();
+export async function verifyAdminCredentials(
+  email: string,
+  password: string
+): Promise<boolean> {
+  const cfg = await resolveAdminConfig();
+  if (!cfg.configured) return false;
+
   const cleanEmail = email.trim().toLowerCase();
-  const emailMatch = timingSafeEqualString(cleanEmail, expected.email);
-  const passMatch = timingSafeEqualString(password, expected.password);
+  const emailMatch = timingSafeEqualString(cleanEmail, cfg.email);
+  const passMatch = timingSafeEqualString(password, cfg.password);
   return emailMatch && passMatch;
 }
 
@@ -68,10 +115,10 @@ function bytesToHex(bytes: Uint8Array): string {
     .join('');
 }
 
-async function signHmacHex(payloadB64: string): Promise<string> {
+async function signHmacHex(payloadB64: string, secret: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     'raw',
-    encoder.encode(getSessionSecret()),
+    encoder.encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign']
@@ -87,13 +134,18 @@ interface AdminSessionPayload {
 }
 
 export async function createAdminSessionToken(email: string): Promise<string> {
+  const cfg = await resolveAdminConfig();
+  if (!cfg.configured) {
+    throw new Error('ADMIN_AUTH_NOT_CONFIGURED');
+  }
+
   const payload: AdminSessionPayload = {
     email: email.trim().toLowerCase(),
     role: 'admin',
     exp: Date.now() + ADMIN_SESSION_MAX_AGE_SECONDS * 1000,
   };
   const payloadB64 = bytesToBase64Url(encoder.encode(JSON.stringify(payload)));
-  const sigHex = await signHmacHex(payloadB64);
+  const sigHex = await signHmacHex(payloadB64, cfg.secret);
   return `${payloadB64}.${sigHex}`;
 }
 
@@ -101,12 +153,16 @@ export async function verifyAdminSessionToken(
   token?: string | null
 ): Promise<{ email: string; role: 'admin' } | null> {
   if (!token) return null;
+
+  const cfg = await resolveAdminConfig();
+  if (!cfg.configured) return null;
+
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [payloadB64, sigHex] = parts;
   if (!payloadB64 || !sigHex) return null;
 
-  const expectedSig = await signHmacHex(payloadB64);
+  const expectedSig = await signHmacHex(payloadB64, cfg.secret);
   if (!timingSafeEqualString(sigHex, expectedSig)) return null;
 
   const payloadBytes = base64UrlToBytes(payloadB64);

@@ -62,13 +62,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setIsAdmin(isAuthed);
       setAdminEmail(isAuthed ? payload.email ?? null : null);
       if (isAuthed) {
-        void syncLocalStoreToServerIfEmpty();
+        await syncLocalStoreToServerIfEmpty();
+        await refresh();
       }
     } catch {
       setIsAdmin(false);
       setAdminEmail(null);
     }
-  }, []);
+  }, [refresh]);
 
   const signOutAdmin = useCallback(async () => {
     if (supabaseMode) {
@@ -82,7 +83,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     setIsAdmin(false);
     setAdminEmail(null);
-  }, [supabaseMode]);
+    await refresh();
+  }, [supabaseMode, refresh]);
 
   useEffect(() => {
     void refreshAdminSession();

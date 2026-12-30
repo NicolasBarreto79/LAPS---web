@@ -35,14 +35,14 @@ export function HomeClient() {
         <section className="relative z-10 overflow-hidden bg-[#090c12] pb-12 pt-8 sm:pb-16 sm:pt-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-5 sm:mb-7">
-              <div className="border-l-4 border-[#438FCB] pl-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8] sm:text-xs">
+              <div className="border-l-4 border-[#438FCB] pl-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#38bdf8] sm:text-sm">
                   Temporada {sc.currentSeason}
                 </p>
-                <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-3xl">
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-4xl">
                   {sc.heroTitle}
                 </h2>
-                <p className="mt-1 text-xs font-medium text-slate-400 sm:text-sm">
+                <p className="mt-1.5 text-sm font-medium text-slate-300 sm:text-base">
                   {sc.heroSubtitle}
                 </p>
               </div>
@@ -61,14 +61,14 @@ export function HomeClient() {
         {/* BANDA 2: INSCRIPCIONES Y PROXIMA FECHA */}
         <section className="relative z-10 border-y border-white/[0.07] bg-[#0d111a] py-12 sm:py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-6 border-l-4 border-[#438FCB] pl-3.5 sm:mb-8">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8] sm:text-xs">
+            <div className="mb-6 border-l-4 border-[#438FCB] pl-4 sm:mb-8">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#38bdf8] sm:text-sm">
                 Sumate a la grilla
               </p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-3xl">
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-4xl">
                 {sc.registrationSectionTitle}
               </h2>
-              <p className="mt-1 text-xs font-medium text-slate-400 sm:text-sm">
+              <p className="mt-1.5 text-sm font-medium text-slate-300 sm:text-base">
                 {sc.registrationSectionSubtitle}
               </p>
             </div>
@@ -133,7 +133,7 @@ export function HomeClient() {
                       <span className="truncate">Campeonatos</span>
                     </Link>
                     <a
-                      href={buildWhatsAppDirectUrl()}
+                      href={buildWhatsAppDirectUrl(undefined, sc.whatsappNumber)}
                       target="_blank"
                       rel="noreferrer"
                       className="btn-shimmer inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[#25D366] px-3 py-2.5 text-xs font-bold text-white shadow-soft transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#1ebe5d] sm:gap-2 sm:px-5 sm:py-3.5 sm:text-sm"
@@ -170,14 +170,14 @@ export function HomeClient() {
         <section className="relative z-10 border-y border-white/[0.07] bg-[#0d111a] py-12 sm:py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-6 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
-              <div className="border-l-4 border-[#438FCB] pl-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8] sm:text-xs">
+              <div className="border-l-4 border-[#438FCB] pl-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#38bdf8] sm:text-sm">
                   Transmisiones oficiales
                 </p>
-                <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-3xl">
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-4xl">
                   {sc.youtubeTitle}
                 </h2>
-                <p className="mt-1 text-xs font-medium text-slate-400 sm:text-sm">
+                <p className="mt-1.5 text-sm font-medium text-slate-300 sm:text-base">
                   {sc.youtubeSubtitle}
                 </p>
               </div>
@@ -222,14 +222,14 @@ export function HomeClient() {
         {/* BANDA 6: TIEMPOS EN VIVO (INTEGRADO EN LA WEB) */}
         <section className="relative z-10 border-t border-white/[0.07] bg-[#0d111a] py-12 sm:py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-6 border-l-4 border-[#438FCB] pl-3.5 sm:mb-8">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8] sm:text-xs">
+            <div className="mb-6 border-l-4 border-[#438FCB] pl-4 sm:mb-8">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#38bdf8] sm:text-sm">
                 Telemetría en pista
               </p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-3xl">
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#F2F2F2] sm:text-4xl">
                 {sc.liveTimingTitle}
               </h2>
-              <p className="mt-1 text-xs font-medium text-slate-400 sm:text-sm">
+              <p className="mt-1.5 text-sm font-medium text-slate-300 sm:text-base">
                 {sc.liveTimingSubtitle}
               </p>
             </div>
