@@ -274,16 +274,6 @@ export function CalendarioClient() {
     return flat;
   }, [data.upcomingSeasons]);
 
-  const counts = useMemo<Record<ClassFilter, number>>(
-    () => ({
-      C1: allEvents.filter((ev) => ev.raceClass === 'C1').length,
-      C2: allEvents.filter((ev) => ev.raceClass === 'C2').length,
-      Automobilista: allEvents.filter((ev) => ev.raceClass === 'Automobilista')
-        .length,
-    }),
-    [allEvents]
-  );
-
   const filteredEvents = useMemo(
     () => allEvents.filter((ev) => ev.raceClass === filter),
     [allEvents, filter]
@@ -384,23 +374,13 @@ export function CalendarioClient() {
                   aria-selected={active}
                   onClick={() => setFilter(opt.value)}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:px-5 sm:text-sm',
+                    'inline-flex items-center justify-center rounded-xl px-4 py-2 text-xs font-bold transition-all sm:px-5 sm:text-sm',
                     active
                       ? 'bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#0284c7] text-white shadow-[0_8px_22px_-8px_rgba(2,132,199,0.65)]'
                       : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
                   )}
                 >
                   <span>{opt.label}</span>
-                  <span
-                    className={cn(
-                      'rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums',
-                      active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-white/[0.08] text-slate-300'
-                    )}
-                  >
-                    {counts[opt.value]}
-                  </span>
                 </button>
               );
             })}

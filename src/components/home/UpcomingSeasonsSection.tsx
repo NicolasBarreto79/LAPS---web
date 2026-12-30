@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Calendar } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useLapsStore } from '@/components/providers/StoreProvider';
 
 export function UpcomingSeasonsSection() {
@@ -113,20 +113,10 @@ export function UpcomingSeasonsSection() {
 
               <Link
                 href={`/calendario?clase=${card.raceClass}`}
-                className="flex w-full items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#161c2a] px-4 py-3 text-left text-sm font-bold text-[#F2F2F2] transition-colors hover:border-[#438FCB]/50 hover:bg-[#1a2233] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#438FCB]/50"
+                className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#38bdf8] underline-offset-4 transition-colors hover:text-[#7dd3fc] hover:underline"
               >
-                <span className="inline-flex items-center gap-2">
-                  <Calendar className="h-4 w-4 shrink-0 text-[#38bdf8]" aria-hidden="true" />
-                  <span>Ver calendario</span>
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  {card.rounds.length > 0 && (
-                    <span className="rounded-md bg-white/[0.08] px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-200">
-                      {card.rounds.length} {card.rounds.length === 1 ? 'fecha' : 'fechas'}
-                    </span>
-                  )}
-                  <ArrowRight className="h-4 w-4 text-[#38bdf8]" aria-hidden="true" />
-                </span>
+                <span>Ver calendario</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
 
               <div className="mt-auto pt-4">
