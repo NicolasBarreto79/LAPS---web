@@ -348,58 +348,59 @@ export function Navbar() {
                 </div>
               </div>
 
-              <div className="mt-3 space-y-2.5 rounded-2xl border border-white/10 bg-white/5 p-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={LEAGUE_CONFIG.socials.youtubeC1}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-white/15"
-                  >
-                    <YouTubeBrandIcon className="h-4 w-5" />
-                    <span>YT C1</span>
-                  </a>
-                  <a
-                    href={LEAGUE_CONFIG.socials.youtubeC2Ams}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-white/15"
-                  >
-                    <YouTubeBrandIcon className="h-4 w-5" />
-                    <span>YT C2 / AMS</span>
-                  </a>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <a
-                      href={LEAGUE_CONFIG.socials.instagram}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="Instagram"
-                      className="rounded-full bg-white/10 p-2 shadow-sm transition-transform hover:scale-110 hover:bg-white/15"
-                    >
-                      <InstagramBrandIcon className="h-5 w-5" />
-                    </a>
-                    <a
-                      href={LEAGUE_CONFIG.socials.facebook}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="Facebook"
-                      className="rounded-full bg-white/10 p-2 shadow-sm transition-transform hover:scale-110 hover:bg-white/15"
-                    >
-                      <FacebookBrandIcon className="h-5 w-5" />
-                    </a>
-                  </div>
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-white/15"
-                  >
-                    <WhatsAppBrandIcon className="h-4 w-4" />
-                    <span>WhatsApp Liga</span>
-                  </a>
-                </div>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-3">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="WhatsApp"
+                  title="WhatsApp"
+                  className="rounded-full bg-white/10 p-2 shadow-sm transition-transform hover:scale-110 hover:bg-white/15"
+                >
+                  <WhatsAppBrandIcon className="h-5 w-5" />
+                </a>
+                <a
+                  href={LEAGUE_CONFIG.socials.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                  title="Instagram"
+                  className="rounded-full bg-white/10 p-2 shadow-sm transition-transform hover:scale-110 hover:bg-white/15"
+                >
+                  <InstagramBrandIcon className="h-5 w-5" />
+                </a>
+                <a
+                  href={LEAGUE_CONFIG.socials.youtubeC1}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="YouTube Clase 1"
+                  title="YouTube Clase 1"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/15"
+                >
+                  <YouTubeBrandIcon className="h-4 w-5" />
+                  <span>C1</span>
+                </a>
+                <a
+                  href={LEAGUE_CONFIG.socials.youtubeC2Ams}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="YouTube Clase 2 y AMS"
+                  title="YouTube Clase 2 y AMS"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/15"
+                >
+                  <YouTubeBrandIcon className="h-4 w-5" />
+                  <span>C2</span>
+                </a>
+                <a
+                  href={LEAGUE_CONFIG.socials.facebook}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook"
+                  title="Facebook"
+                  className="rounded-full bg-white/10 p-2 shadow-sm transition-transform hover:scale-110 hover:bg-white/15"
+                >
+                  <FacebookBrandIcon className="h-5 w-5" />
+                </a>
               </div>
             </motion.div>
           )}

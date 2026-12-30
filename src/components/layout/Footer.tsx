@@ -84,13 +84,6 @@ export function Footer() {
               </span>
             </Link>
 
-            <div className="inline-flex items-center gap-2 rounded-xl border border-[#438FCB]/30 bg-[#101216]/90 px-2.5 py-1.5 text-[11px] font-semibold text-[#F2F2F2] sm:px-3.5 sm:py-2 sm:text-xs">
-              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38bdf8]" />
-              <span className="sm:hidden">Pago: Transferencia Bancaria</span>
-              <span className="hidden sm:inline">
-                Único medio de pago: Transferencia Bancaria
-              </span>
-            </div>
           </div>
 
           {/* Mobile: Navegación + Calendario agrupados en 2 columnas · Desktop: columnas independientes */}
@@ -157,16 +150,18 @@ export function Footer() {
                 href={buildWhatsAppDirectUrl(undefined, data.siteContent.whatsappNumber)}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#101216]/85 px-3 py-1.5 text-[11px] font-semibold text-[#F2F2F2] shadow-sm transition-all hover:scale-[1.03] hover:border-[#438FCB]/50 hover:bg-[#171d27] sm:gap-2 sm:px-4 sm:py-2 sm:text-xs"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                className="rounded-full border border-white/15 bg-[#101216]/85 p-1.5 text-[#F2F2F2] shadow-sm transition-all hover:scale-110 hover:border-[#438FCB]/50 hover:bg-[#171d27] sm:p-2"
               >
                 <WhatsAppBrandIcon className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span>WhatsApp</span>
               </a>
               <a
                 href={LEAGUE_CONFIG.socials.instagram}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
+                title="Instagram"
                 className="rounded-full border border-white/15 bg-[#101216]/85 p-1.5 text-[#F2F2F2] shadow-sm transition-all hover:scale-110 hover:border-[#438FCB]/50 hover:bg-[#171d27] sm:p-2"
               >
                 <InstagramBrandIcon className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -176,26 +171,29 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="YouTube Clase 1"
+                title="YouTube Clase 1"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#101216]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#F2F2F2] shadow-sm transition-all hover:scale-[1.03] hover:border-[#438FCB]/50 hover:bg-[#171d27] sm:px-3 sm:py-2"
               >
                 <YouTubeBrandIcon className="h-4 w-4 sm:w-5" />
-                <span>YT C1</span>
+                <span>C1</span>
               </a>
               <a
                 href={LEAGUE_CONFIG.socials.youtubeC2Ams}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="YouTube Clase 2 y AMS"
+                title="YouTube Clase 2 y AMS"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#101216]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#F2F2F2] shadow-sm transition-all hover:scale-[1.03] hover:border-[#438FCB]/50 hover:bg-[#171d27] sm:px-3 sm:py-2"
               >
                 <YouTubeBrandIcon className="h-4 w-4 sm:w-5" />
-                <span>YT C2/AMS</span>
+                <span>C2</span>
               </a>
               <a
                 href={LEAGUE_CONFIG.socials.facebook}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
+                title="Facebook"
                 className="rounded-full border border-white/15 bg-[#101216]/85 p-1.5 text-[#F2F2F2] shadow-sm transition-all hover:scale-110 hover:border-[#438FCB]/50 hover:bg-[#171d27] sm:p-2"
               >
                 <FacebookBrandIcon className="h-4 w-4 sm:h-5 sm:w-5" />
