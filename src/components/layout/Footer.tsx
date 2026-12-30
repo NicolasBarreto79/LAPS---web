@@ -208,7 +208,7 @@ export function Footer() {
           <p className="sm:hidden">© {year} L.A.P.S. · rFactor & Automobilista</p>
           <p className="hidden sm:block">© {year} L.A.P.S. — {LEAGUE_CONFIG.fullName}.</p>
           <p className="hidden sm:block">
-            rFactor & Automobilista · Clasificación exclusivamente individual por piloto.
+            rFactor & Automobilista.
           </p>
         </div>
       </div>
