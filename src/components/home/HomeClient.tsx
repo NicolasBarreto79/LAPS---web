@@ -79,7 +79,7 @@ export function HomeClient() {
                 animate={{ opacity: 1, y: 0 }}
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.45, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131926] via-[#101520] to-[#0c1628] p-5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)] sm:rounded-3xl sm:p-8 lg:col-span-7 lg:p-9"
+                className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131926] via-[#101520] to-[#0c1628] p-5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)] sm:rounded-3xl sm:p-8 lg:col-span-7 lg:p-9"
               >
                 <div
                   aria-hidden="true"
@@ -149,7 +149,7 @@ export function HomeClient() {
                 initial={{ opacity: 0, y: 18, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-5"
+                className="min-w-0 lg:col-span-5"
               >
                 <NextRaceCountdown />
               </motion.div>

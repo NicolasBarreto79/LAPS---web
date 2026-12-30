@@ -73,7 +73,7 @@ export function NextRaceCountdown() {
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131926] via-[#101520] to-[#0c1628] p-5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)] sm:rounded-3xl sm:p-8"
+      className="relative flex h-full w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131926] via-[#101520] to-[#0c1628] p-5 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.65)] sm:rounded-3xl sm:p-8"
     >
       {/* Textura y destellos radiales suaves */}
       <div
@@ -98,7 +98,7 @@ export function NextRaceCountdown() {
       <div className="relative z-10 flex items-center gap-3">
         <LapsCrest size="sm" className="hidden sm:inline-flex" />
 
-        <div className="flex flex-1 items-center justify-between gap-2 -skew-x-6 rounded-xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#0099cc] px-3 py-1.5 shadow-sm sm:px-3.5 sm:py-2">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 -skew-x-6 rounded-xl bg-[#0c2348] bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#0099cc] px-3 py-1.5 shadow-sm sm:px-3.5 sm:py-2">
           <div className="skew-x-6 flex items-center gap-1.5 sm:gap-2">
             {state?.isLive && (
               <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white shadow-sm animate-pulse" />
@@ -129,8 +129,8 @@ export function NextRaceCountdown() {
       </div>
 
       {/* Pie dinamico con dia, hora y categoria */}
-      <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[11px] font-medium text-slate-200 sm:mt-5 sm:px-4 sm:text-xs">
-        <span className="min-w-0 truncate">
+      <div className="relative z-10 mt-4 flex flex-col items-start gap-1.5 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[11px] font-medium text-slate-200 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:px-4 sm:text-xs">
+        <span className="min-w-0 break-words leading-snug">
           {!state
             ? 'Cargando cronograma...'
             : !state.hasEvent
