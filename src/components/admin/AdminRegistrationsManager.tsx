@@ -14,7 +14,7 @@ import {
   upsertChampionship,
   waitForServerSync,
 } from '@/lib/repository';
-import { cn, formatArs, formatDateAr, slugify } from '@/lib/utils';
+import { cn, formatArs, formatDateAr, formatDateNumericAr, slugify } from '@/lib/utils';
 import type {
   Championship,
   ChampionshipStatus,
@@ -48,6 +48,7 @@ export function AdminRegistrationsManager({
   const [newSimulator, setNewSimulator] = useState<Simulator>('rFactor');
   const [newRaceClass, setNewRaceClass] = useState<RaceClass>('C1');
   const [newRaceDay, setNewRaceDay] = useState('Lunes 22:00 hs');
+  const [newStartDate, setNewStartDate] = useState('');
   const [newFee, setNewFee] = useState('8500');
   const [newDescription, setNewDescription] = useState('');
 
@@ -58,6 +59,7 @@ export function AdminRegistrationsManager({
   const [editRaceClass, setEditRaceClass] = useState<RaceClass>('C1');
   const [editStatus, setEditStatus] = useState<ChampionshipStatus>('active');
   const [editRaceDay, setEditRaceDay] = useState('');
+  const [editStartDate, setEditStartDate] = useState('');
   const [editFee, setEditFee] = useState('0');
   const [editDescription, setEditDescription] = useState('');
 
@@ -117,6 +119,7 @@ export function AdminRegistrationsManager({
     setNewSimulator('rFactor');
     setNewRaceClass('C1');
     setNewRaceDay('Lunes 22:00 hs');
+    setNewStartDate('');
     setNewFee('8500');
     setNewDescription('');
   };
@@ -133,6 +136,7 @@ export function AdminRegistrationsManager({
       newSimulator === 'Automobilista' ? 'Automobilista' : newRaceClass === 'Automobilista' ? 'C1' : newRaceClass;
     const fee = Math.max(0, Math.round(Number(newFee) || 0));
 
+    const effectiveStartDate = newStartDate.trim() || today;
     const newChamp: Championship = {
       id: `champ-reg-${Date.now()}`,
       slug: `${slugify(cleanName) || 'inscripcion'}-${Date.now().toString(36)}`,
@@ -142,8 +146,8 @@ export function AdminRegistrationsManager({
       raceClass: effectiveClass,
       status: 'active',
       raceDay: newRaceDay.trim() || 'A confirmar',
-      startDate: today,
-      endDate: today,
+      startDate: effectiveStartDate,
+      endDate: effectiveStartDate,
       totalRounds: 4,
       entryFeeArs: fee,
       maxDrivers: 28,
@@ -184,6 +188,7 @@ export function AdminRegistrationsManager({
     setEditRaceClass(champ.raceClass);
     setEditStatus(champ.status);
     setEditRaceDay(champ.raceDay);
+    setEditStartDate(champ.startDate || '');
     setEditFee(String(champ.entryFeeArs));
     setEditDescription(champ.description || '');
   };
@@ -219,6 +224,7 @@ export function AdminRegistrationsManager({
         raceClass: effectiveClass,
         status: nextStatus,
         raceDay: editRaceDay.trim() || 'A confirmar',
+        startDate: editStartDate.trim() || champ.startDate,
         entryFeeArs: Math.max(0, Math.round(Number(editFee) || 0)),
         description: editDescription.trim(),
         registrationOpen: nextOpen,
@@ -426,6 +432,20 @@ export function AdminRegistrationsManager({
                 />
               </label>
               <label className="block space-y-1">
+                <span className="text-[11px] font-semibold text-slate-700">
+                  Fecha de inicio
+                </span>
+                <input
+                  type="date"
+                  value={newStartDate}
+                  onChange={(e) => setNewStartDate(e.target.value)}
+                  className={INPUT_CLASS}
+                />
+                <span className="block text-[10px] text-slate-500">
+                  Alimenta el contador de próxima fecha del Inicio.
+                </span>
+              </label>
+              <label className="block space-y-1 sm:col-span-2">
                 <span className="text-[11px] font-semibold text-slate-700">Arancel ARS</span>
                 <input
                   type="number"
@@ -521,8 +541,8 @@ export function AdminRegistrationsManager({
                         </p>
                       </div>
                       <p className="mt-0.5 text-[11px] text-slate-500">
-                        {champ.simulator} · {champ.raceClass} · {champ.raceDay} ·{' '}
-                        {formatArs(champ.entryFeeArs)}
+                        {champ.simulator} · {champ.raceClass} · {champ.raceDay} · Inicio{' '}
+                        {formatDateNumericAr(champ.startDate)} · {formatArs(champ.entryFeeArs)}
                       </p>
                     </div>
 
@@ -652,7 +672,21 @@ export function AdminRegistrationsManager({
                             className={INPUT_CLASS}
                           />
                         </label>
-                        <label className="block space-y-1 sm:col-span-2">
+                        <label className="block space-y-1">
+                          <span className="text-[11px] font-semibold text-slate-700">
+                            Fecha de inicio
+                          </span>
+                          <input
+                            type="date"
+                            value={editStartDate}
+                            onChange={(e) => setEditStartDate(e.target.value)}
+                            className={INPUT_CLASS}
+                          />
+                          <span className="block text-[10px] text-slate-500">
+                            Alimenta el contador de próxima fecha del Inicio.
+                          </span>
+                        </label>
+                        <label className="block space-y-1">
                           <span className="text-[11px] font-semibold text-slate-700">
                             Arancel ARS
                           </span>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LapsCrest } from '@/components/branding/LapsCrest';
+import { useLapsStore } from '@/components/providers/StoreProvider';
 import { getLiveLeagueSchedule, type LiveLeagueScheduleState } from '@/lib/utils';
 
 function CountdownPill({ value, label }: { value: string; label: string }) {
@@ -28,25 +29,44 @@ function CountdownPill({ value, label }: { value: string; label: string }) {
 }
 
 export function NextRaceCountdown() {
+  const { data } = useLapsStore();
   const [state, setState] = useState<LiveLeagueScheduleState | null>(null);
 
   useEffect(() => {
-    setState(getLiveLeagueSchedule());
+    const compute = () =>
+      getLiveLeagueSchedule(Date.now(), {
+        upcomingSeasons: data.upcomingSeasons,
+        championships: data.championships,
+      });
+
+    setState(compute());
     const timer = window.setInterval(() => {
-      setState(getLiveLeagueSchedule());
+      setState(compute());
     }, 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [data.upcomingSeasons, data.championships]);
 
-  const dayBox = state ? state.dateParts.day : '--';
-  const monthBox = state ? state.dateParts.month : '--';
-  const yearBox = state ? state.dateParts.year2 : '--';
+  const dayBox = state?.hasEvent ? state.dateParts.day : '--';
+  const monthBox = state?.hasEvent ? state.dateParts.month : '--';
+  const yearBox = state?.hasEvent ? state.dateParts.year2 : '--';
 
   const pills = [
-    { label: 'Días', value: state ? String(state.remaining.days).padStart(2, '0') : '--' },
-    { label: 'Hs', value: state ? String(state.remaining.hours).padStart(2, '0') : '--' },
-    { label: 'Min', value: state ? String(state.remaining.minutes).padStart(2, '0') : '--' },
-    { label: 'Seg', value: state ? String(state.remaining.seconds).padStart(2, '0') : '--' },
+    {
+      label: 'Días',
+      value: state?.hasEvent ? String(state.remaining.days).padStart(2, '0') : state ? '00' : '--',
+    },
+    {
+      label: 'Hs',
+      value: state?.hasEvent ? String(state.remaining.hours).padStart(2, '0') : state ? '00' : '--',
+    },
+    {
+      label: 'Min',
+      value: state?.hasEvent ? String(state.remaining.minutes).padStart(2, '0') : state ? '00' : '--',
+    },
+    {
+      label: 'Seg',
+      value: state?.hasEvent ? String(state.remaining.seconds).padStart(2, '0') : state ? '00' : '--',
+    },
   ];
 
   return (
@@ -110,15 +130,19 @@ export function NextRaceCountdown() {
 
       {/* Pie dinamico con dia, hora y categoria */}
       <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[11px] font-medium text-slate-200 sm:mt-5 sm:px-4 sm:text-xs">
-        <span>
-          {state
-            ? state.isLive
-              ? `${state.classLabel} · ${state.simulator} en pista`
-              : `${state.dayName} · ${state.classLabel} (${state.simulator})`
-            : 'Cargando cronograma...'}
+        <span className="min-w-0 truncate">
+          {!state
+            ? 'Cargando cronograma...'
+            : !state.hasEvent
+              ? 'Sin campeonatos programados por el momento'
+              : state.isLive
+                ? `${state.classLabel} · ${state.simulator} en pista`
+                : `${state.dayName} · ${state.classLabel} (${state.simulator})${
+                    state.eventTitle ? ` · ${state.eventTitle}` : ''
+                  }`}
         </span>
-        <span className="font-bold tabular-nums text-[#38bdf8]">
-          {state?.isLive ? 'Termina 00:00 hs' : '22:00 a 00:00 hs'}
+        <span className="shrink-0 font-bold tabular-nums text-[#38bdf8]">
+          {state ? state.timeRangeLabel : '—'}
         </span>
       </div>
     </motion.div>

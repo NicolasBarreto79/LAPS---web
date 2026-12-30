@@ -1,7 +1,13 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { LEAGUE_CONFIG } from '@/config/league';
-import type { RaceClass, RaceRound, Registration } from '@/types/laps';
+import type {
+  Championship,
+  RaceClass,
+  RaceRound,
+  Registration,
+  UpcomingSeasonCard,
+} from '@/types/laps';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -184,38 +190,139 @@ export function getNextUpcomingRaceInfo(rounds: RaceRound[]): {
 }
 
 export interface LiveLeagueScheduleState {
+  hasEvent: boolean;
   isLive: boolean;
   dayName: string;
   raceClass: RaceClass;
   classLabel: string;
   simulator: string;
+  timeRangeLabel: string;
+  eventTitle?: string;
   dateParts: { day: string; month: string; year2: string };
   remaining: { days: number; hours: number; minutes: number; seconds: number };
 }
 
-const WEEKLY_RACE_DAYS: Record<
-  number,
-  { dayName: string; raceClass: RaceClass; classLabel: string; simulator: string }
-> = {
-  1: { dayName: 'Lunes', raceClass: 'C1', classLabel: 'Clase 1 (C1)', simulator: 'rFactor' },
-  2: { dayName: 'Martes', raceClass: 'C2', classLabel: 'Clase 2 (C2)', simulator: 'rFactor' },
-  4: {
-    dayName: 'Jueves',
-    raceClass: 'Automobilista',
-    classLabel: 'Automobilista',
-    simulator: 'Automobilista',
-  },
+export interface LiveLeagueScheduleSources {
+  upcomingSeasons?: UpcomingSeasonCard[];
+  championships?: Championship[];
+}
+
+const WEEKDAY_NAMES_ES = [
+  'Domingo',
+  'Lunes',
+  'Martes',
+  'Miércoles',
+  'Jueves',
+  'Viernes',
+  'Sábado',
+] as const;
+
+const SPANISH_MONTH_INDEX: Record<string, number> = {
+  enero: 1,
+  febrero: 2,
+  marzo: 3,
+  abril: 4,
+  mayo: 5,
+  junio: 6,
+  julio: 7,
+  agosto: 8,
+  septiembre: 9,
+  setiembre: 9,
+  octubre: 10,
+  noviembre: 11,
+  diciembre: 12,
 };
 
+const RACE_CLASS_DISPLAY_LABEL: Record<RaceClass, string> = {
+  C1: 'Clase 1',
+  C2: 'Clase 2',
+  Automobilista: 'AMS',
+};
+
+function parseScheduleDate(
+  raw?: string
+): { year: number; month: number; day: number } | null {
+  const clean = (raw || '').trim();
+  if (!clean) return null;
+
+  let year = 0;
+  let month = 0;
+  let day = 0;
+
+  const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(clean);
+  if (isoMatch) {
+    year = Number(isoMatch[1]);
+    month = Number(isoMatch[2]);
+    day = Number(isoMatch[3]);
+  } else {
+    const dmyMatch = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/.exec(clean);
+    if (dmyMatch) {
+      day = Number(dmyMatch[1]);
+      month = Number(dmyMatch[2]);
+      year = Number(dmyMatch[3]);
+    } else {
+      const normalized = clean
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      const esMatch = /(\d{1,2})\s+de\s+([a-z]+)\s+de\s+(\d{4})/.exec(normalized);
+      if (esMatch && SPANISH_MONTH_INDEX[esMatch[2]]) {
+        day = Number(esMatch[1]);
+        month = SPANISH_MONTH_INDEX[esMatch[2]];
+        year = Number(esMatch[3]);
+      }
+    }
+  }
+
+  if (!year || month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+
+  const probe = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return { year, month, day };
+}
+
+function parseScheduleStartTime(text?: string): { hour: number; minute: number } {
+  const match = /\b(\d{1,2}):(\d{2})\b/.exec(text || '');
+  if (!match) return { hour: 22, minute: 0 };
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (
+    Number.isFinite(hour) &&
+    Number.isFinite(minute) &&
+    hour >= 0 &&
+    hour <= 23 &&
+    minute >= 0 &&
+    minute <= 59
+  ) {
+    return { hour, minute };
+  }
+  return { hour: 22, minute: 0 };
+}
+
+function formatHourMinute(hour: number, minute: number): string {
+  return `${String(hour % 24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
 /**
- * Calcula en tiempo real (hora Argentina UTC-3) la proxima fecha o carrera en vivo.
- * Dias oficiales: Lunes (C1), Martes (C2) y Jueves (Automobilista) de 22:00 a 00:00 hs ART.
+ * Calcula en tiempo real (hora Argentina UTC-3) la próxima fecha real publicada
+ * en `upcomingSeasons` o `championships` con inscripción abierta.
+ * Si no hay campeonatos ni fechas futuras cargadas, devuelve `hasEvent: false`.
  */
-export function getLiveLeagueSchedule(nowMs: number = Date.now()): LiveLeagueScheduleState {
+export function getLiveLeagueSchedule(
+  nowMs: number = Date.now(),
+  sources?: LiveLeagueScheduleSources
+): LiveLeagueScheduleState {
   const ART_OFFSET_MS = 3 * 60 * 60 * 1000;
-  const artNow = new Date(nowMs - ART_OFFSET_MS);
-  const currentDay = artNow.getUTCDay();
-  const currentHour = artNow.getUTCHours();
+  const EVENT_DURATION_MS = 2 * 60 * 60 * 1000;
 
   const toParts = (diffMs: number) => {
     const totalSec = Math.max(0, Math.floor(diffMs / 1000));
@@ -227,72 +334,126 @@ export function getLiveLeagueSchedule(nowMs: number = Date.now()): LiveLeagueSch
     };
   };
 
-  // Si estamos en vivo: Lunes, Martes o Jueves entre 22:00 y 23:59:59 ART
-  const todaySlot = WEEKLY_RACE_DAYS[currentDay];
-  if (todaySlot && currentHour >= 22) {
-    const endUtcMs =
-      Date.UTC(
-        artNow.getUTCFullYear(),
-        artNow.getUTCMonth(),
-        artNow.getUTCDate() + 1,
-        0,
-        0,
-        0
-      ) + ART_OFFSET_MS;
-
-    return {
-      isLive: true,
-      ...todaySlot,
-      dateParts: {
-        day: String(artNow.getUTCDate()),
-        month: String(artNow.getUTCMonth() + 1),
-        year2: String(artNow.getUTCFullYear()).slice(-2),
-      },
-      remaining: toParts(endUtcMs - nowMs),
-    };
+  interface ScheduleCandidate {
+    startUtcMs: number;
+    endUtcMs: number;
+    year: number;
+    month: number;
+    day: number;
+    hour: number;
+    minute: number;
+    raceClass: RaceClass;
+    simulator: string;
+    eventTitle?: string;
   }
 
-  // Buscar el proximo Lunes, Martes o Jueves a las 22:00 hs ART
-  for (let offset = 0; offset <= 7; offset += 1) {
-    const candidateArt = new Date(
-      Date.UTC(
-        artNow.getUTCFullYear(),
-        artNow.getUTCMonth(),
-        artNow.getUTCDate() + offset,
-        22,
-        0,
-        0
-      )
+  const candidates: ScheduleCandidate[] = [];
+
+  const pushCandidate = (
+    dateRaw: string | undefined,
+    timeText: string | undefined,
+    raceClass: RaceClass,
+    simulator: string,
+    eventTitle?: string
+  ) => {
+    const parsedDate = parseScheduleDate(dateRaw);
+    if (!parsedDate) return;
+    const { hour, minute } = parseScheduleStartTime(timeText);
+    const startUtcMs =
+      Date.UTC(parsedDate.year, parsedDate.month - 1, parsedDate.day, hour, minute, 0) +
+      ART_OFFSET_MS;
+    const endUtcMs = startUtcMs + EVENT_DURATION_MS;
+    if (endUtcMs <= nowMs) return;
+
+    candidates.push({
+      startUtcMs,
+      endUtcMs,
+      year: parsedDate.year,
+      month: parsedDate.month,
+      day: parsedDate.day,
+      hour,
+      minute,
+      raceClass,
+      simulator,
+      eventTitle,
+    });
+  };
+
+  for (const season of sources?.upcomingSeasons ?? []) {
+    if (!season.isPublished) continue;
+    let addedRound = false;
+    for (const round of season.rounds ?? []) {
+      const before = candidates.length;
+      pushCandidate(
+        round.dateLabel,
+        season.scheduleText,
+        season.raceClass,
+        season.simulator,
+        round.circuit || season.title
+      );
+      if (candidates.length > before) addedRound = true;
+    }
+    if (!addedRound) {
+      pushCandidate(
+        season.startDateLabel,
+        season.scheduleText,
+        season.raceClass,
+        season.simulator,
+        season.title
+      );
+    }
+  }
+
+  for (const champ of sources?.championships ?? []) {
+    if (!champ.registrationOpen || champ.status === 'finished') continue;
+    pushCandidate(
+      champ.startDate,
+      champ.raceDay,
+      champ.raceClass,
+      champ.simulator,
+      champ.name
     );
-    const slot = WEEKLY_RACE_DAYS[candidateArt.getUTCDay()];
-    if (!slot) continue;
-    const candidateUtcMs = candidateArt.getTime() + ART_OFFSET_MS;
-    if (candidateUtcMs <= nowMs) continue;
+  }
+
+  if (candidates.length > 0) {
+    candidates.sort((a, b) => a.startUtcMs - b.startUtcMs);
+    const next = candidates[0];
+    const isLive = nowMs >= next.startUtcMs && nowMs < next.endUtcMs;
+    const weekdayIdx = new Date(
+      Date.UTC(next.year, next.month - 1, next.day, 12, 0, 0)
+    ).getUTCDay();
+    const startLabel = formatHourMinute(next.hour, next.minute);
+    const endLabel = formatHourMinute(next.hour + 2, next.minute);
 
     return {
-      isLive: false,
-      ...slot,
+      hasEvent: true,
+      isLive,
+      dayName: WEEKDAY_NAMES_ES[weekdayIdx],
+      raceClass: next.raceClass,
+      classLabel: RACE_CLASS_DISPLAY_LABEL[next.raceClass],
+      simulator: next.simulator,
+      timeRangeLabel: isLive
+        ? `Termina ${endLabel} hs`
+        : `${startLabel} a ${endLabel} hs`,
+      eventTitle: next.eventTitle,
       dateParts: {
-        day: String(candidateArt.getUTCDate()),
-        month: String(candidateArt.getUTCMonth() + 1),
-        year2: String(candidateArt.getUTCFullYear()).slice(-2),
+        day: String(next.day).padStart(2, '0'),
+        month: String(next.month).padStart(2, '0'),
+        year2: String(next.year).slice(-2),
       },
-      remaining: toParts(candidateUtcMs - nowMs),
+      remaining: toParts(isLive ? next.endUtcMs - nowMs : next.startUtcMs - nowMs),
     };
   }
 
-  // Fallback seguro
   return {
+    hasEvent: false,
     isLive: false,
-    dayName: 'Lunes',
+    dayName: '',
     raceClass: 'C1',
-    classLabel: 'Clase 1 (C1)',
-    simulator: 'rFactor',
-    dateParts: {
-      day: String(artNow.getUTCDate()),
-      month: String(artNow.getUTCMonth() + 1),
-      year2: String(artNow.getUTCFullYear()).slice(-2),
-    },
+    classLabel: 'Sin fecha programada',
+    simulator: '',
+    timeRangeLabel: 'A confirmar',
+    dateParts: { day: '--', month: '--', year2: '--' },
     remaining: { days: 0, hours: 0, minutes: 0, seconds: 0 },
   };
 }
