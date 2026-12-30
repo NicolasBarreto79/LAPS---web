@@ -54,7 +54,7 @@ export function UpcomingSeasonsSection() {
 
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05080f] via-[#05080f]/75 to-black/20"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-transparent"
               />
 
               {/* Badges superiores */}
@@ -66,21 +66,21 @@ export function UpcomingSeasonsSection() {
                   {card.simulator} · {card.raceClass}
                 </span>
               </div>
+            </div>
 
-              {/* Texto principal sobre la imagen con fondo oscuro traslúcido de alto contraste */}
-              <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-[#05080f]/80 px-3.5 py-3 shadow-[0_10px_28px_-8px_rgba(0,0,0,0.9)] backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:px-4 sm:py-3.5">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#38bdf8] sm:text-sm">
-                  INSCRIBITE A LA NUEVA TEMPORADA
+            {/* Encabezado limpio debajo de la imagen para no taparla */}
+            <div className="px-4 pb-3.5 pt-4 sm:px-5 sm:pb-4 sm:pt-5">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#38bdf8] sm:text-sm">
+                INSCRIBITE A LA NUEVA TEMPORADA
+              </p>
+              <h3 className="mt-1 text-xl font-extrabold leading-tight tracking-tight text-white sm:text-2xl">
+                {card.title}
+              </h3>
+              {card.modName && (
+                <p className="mt-1 line-clamp-2 text-sm font-semibold text-slate-300">
+                  {card.modName}
                 </p>
-                <h3 className="mt-1 text-xl font-extrabold leading-tight tracking-tight text-white sm:text-2xl">
-                  {card.title}
-                </h3>
-                {card.modName && (
-                  <p className="mt-1 line-clamp-2 text-sm font-semibold text-slate-100">
-                    {card.modName}
-                  </p>
-                )}
-              </div>
+              )}
             </div>
 
             {/* Franja de inicio y horario */}
