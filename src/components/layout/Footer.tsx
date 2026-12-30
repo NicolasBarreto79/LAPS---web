@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Lock } from 'lucide-react';
 import { LapsCrest } from '@/components/branding/LapsCrest';
 import { useLapsStore } from '@/components/providers/StoreProvider';
 import {
@@ -98,7 +99,6 @@ export function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      prefetch={link.href === '/admin' ? false : undefined}
                       className="transition-colors hover:text-[#438FCB]"
                     >
                       {link.label}
@@ -205,9 +205,19 @@ export function Footer() {
         <div className="mt-5 flex flex-col items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#101216]/80 px-3.5 py-2.5 text-center text-[11px] text-slate-400 sm:mt-10 sm:flex-row sm:px-5 sm:py-4 sm:text-left sm:text-xs">
           <p className="sm:hidden">© {year} L.A.P.S. · rFactor & Automobilista</p>
           <p className="hidden sm:block">© {year} L.A.P.S. — {LEAGUE_CONFIG.fullName}.</p>
-          <p className="hidden sm:block">
-            rFactor & Automobilista.
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="hidden sm:block">rFactor & Automobilista.</p>
+            <Link
+              href="/admin"
+              prefetch={false}
+              aria-label="Acceso administrador"
+              title="Acceso administrador"
+              className="inline-flex items-center gap-1 text-[11px] text-slate-500/75 transition-colors hover:text-slate-300"
+            >
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              <span>Acceso</span>
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -108,7 +108,6 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  prefetch={item.href === '/admin' ? false : undefined}
                   className={cn(
                     'relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors xl:px-3.5 xl:text-[13px]',
                     active ? 'text-white' : 'text-slate-300 hover:text-white'
@@ -121,15 +120,7 @@ export function Navbar() {
                       className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#0284c7] shadow-sm"
                     />
                   )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    <span>{item.label}</span>
-                    {item.href === '/admin' && isAdmin && (
-                      <span
-                        aria-label="Sesión admin activa"
-                        className="h-1.5 w-1.5 rounded-full bg-emerald-400"
-                      />
-                    )}
-                  </span>
+                  <span className="relative z-10">{item.label}</span>
                 </Link>
               );
             })}
@@ -311,12 +302,6 @@ export function Navbar() {
                       )}
                     >
                       <span>{item.label}</span>
-                      {item.href === '/admin' && isAdmin && (
-                        <span
-                          aria-label="Sesión admin activa"
-                          className="h-2 w-2 rounded-full bg-emerald-400"
-                        />
-                      )}
                     </Link>
                   );
                 })}

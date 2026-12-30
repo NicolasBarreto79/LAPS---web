@@ -389,5 +389,4 @@ export const NAV_LINKS = [
   { href: '/live-timing', label: 'Live Timing' },
   { href: '/estadisticas', label: 'Estadísticas' },
   { href: '/inscripcion', label: 'Inscripción' },
-  { href: '/admin', label: 'Admin' },
 ] as const;
