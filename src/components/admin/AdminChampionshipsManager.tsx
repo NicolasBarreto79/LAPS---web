@@ -25,7 +25,7 @@ import type {
 } from '@/types/laps';
 
 const INPUT_CLASS =
-  'w-full rounded-2xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+  'w-full rounded-2xl border border-slate-500/60 bg-[#0d1422] px-3.5 py-2.5 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm';
 
 const STATUS_LABELS: Record<ChampionshipStatus, string> = {
   active: 'Actual',
@@ -334,9 +334,9 @@ function ChampionshipEditorPanel({
     hasTableContent(champ.roundTables?.[selectedRound]) || hasTableContent(roundDraft);
 
   return (
-    <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-6">
+    <div className="border-t border-slate-600/50 bg-[#111928] p-4 sm:p-6">
       {/* Sub-tabs: Tablas por Fecha vs Detalles */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 sm:inline-flex">
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-600/50 bg-[#121b2c] p-1.5 sm:inline-flex">
         <button
           type="button"
           onClick={() => setInnerTab('rounds')}
@@ -344,7 +344,7 @@ function ChampionshipEditorPanel({
             'rounded-xl px-4 py-2 text-xs font-bold transition-colors',
             innerTab === 'rounds'
               ? 'bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white'
-              : 'text-slate-600 hover:text-slate-950'
+              : 'text-slate-300 hover:text-white'
           )}
         >
           Tablas por Fecha (F1–F4)
@@ -356,7 +356,7 @@ function ChampionshipEditorPanel({
             'rounded-xl px-4 py-2 text-xs font-bold transition-colors',
             innerTab === 'details'
               ? 'bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white'
-              : 'text-slate-600 hover:text-slate-950'
+              : 'text-slate-300 hover:text-white'
           )}
         >
           Detalles del campeonato
@@ -383,8 +383,8 @@ function ChampionshipEditorPanel({
                   className={cn(
                     'flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition-colors',
                     active
-                      ? 'border-[#1d4ed8] bg-[#0c2348] text-white'
-                      : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-100'
+                      ? 'border-[#38bdf8]/60 bg-[#1d4ed8] text-white'
+                      : 'border-slate-600/50 bg-[#1a253a] text-slate-100 hover:border-slate-400/60 hover:bg-[#1f2d45]'
                   )}
                 >
                   <span className="text-xs font-extrabold">Fecha {num}</span>
@@ -393,12 +393,12 @@ function ChampionshipEditorPanel({
                       'mt-0.5 text-[10px] font-bold uppercase tracking-wider',
                       active
                         ? tbl?.isPublished
-                          ? 'text-emerald-300'
-                          : 'text-sky-200'
+                          ? 'text-emerald-200'
+                          : 'text-sky-100'
                         : tbl?.isPublished
-                          ? 'text-emerald-700'
+                          ? 'text-emerald-300'
                           : hasTableContent(tbl)
-                            ? 'text-amber-700'
+                            ? 'text-amber-300'
                             : 'text-slate-400'
                     )}
                   >
@@ -410,20 +410,20 @@ function ChampionshipEditorPanel({
           </div>
 
           {/* Editor de la fecha seleccionada */}
-          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="space-y-4 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h4 className="text-sm font-bold text-slate-900">
+                <h4 className="text-sm font-bold text-slate-50">
                   {[champ.seasonCode, RACE_CLASS_LABELS[raceClass]].filter(Boolean).join(' · ')} — Fecha {selectedRound}
                 </h4>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   {roundDraft.isPublished
                     ? 'Estado: Publicada (visible para pilotos)'
                     : 'Estado: Borrador / Guardada'}
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
+              <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-600/50 bg-[#121b2c] p-1">
                 {(['image', 'manual', 'both'] as ChampionshipDisplayMode[]).map((mode) => (
                   <button
                     key={mode}
@@ -434,8 +434,8 @@ function ChampionshipEditorPanel({
                     className={cn(
                       'rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-colors',
                       roundDraft.displayMode === mode
-                        ? 'bg-white text-[#0c2348] shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#1d4ed8] text-white shadow-sm'
+                        : 'text-slate-300 hover:text-white'
                     )}
                   >
                     {DISPLAY_MODE_LABELS[mode]}
@@ -445,15 +445,15 @@ function ChampionshipEditorPanel({
             </div>
 
             {/* Sub-toggle Imagen / Tabla a mano */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1 sm:inline-flex">
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-600/50 bg-[#121b2c] p-1 sm:inline-flex">
               <button
                 type="button"
                 onClick={() => setContentModeTab('image')}
                 className={cn(
-                  'rounded-lg px-4 py-1.5 text-xs font-bold',
+                  'rounded-lg px-4 py-1.5 text-xs font-bold transition-colors',
                   contentModeTab === 'image'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#1e3a5f] text-white'
+                    : 'text-slate-300 hover:text-white'
                 )}
               >
                 Imagen
@@ -462,10 +462,10 @@ function ChampionshipEditorPanel({
                 type="button"
                 onClick={() => setContentModeTab('manual')}
                 className={cn(
-                  'rounded-lg px-4 py-1.5 text-xs font-bold',
+                  'rounded-lg px-4 py-1.5 text-xs font-bold transition-colors',
                   contentModeTab === 'manual'
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#1e3a5f] text-white'
+                    : 'text-slate-300 hover:text-white'
                 )}
               >
                 Tabla a mano ({roundDraft.manualStandings.length})
@@ -476,16 +476,16 @@ function ChampionshipEditorPanel({
               <div className="grid gap-4 lg:grid-cols-12">
                 <div className="lg:col-span-5">
                   {roundDraft.imageUrl ? (
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
+                    <div className="overflow-hidden rounded-xl border border-slate-600/50 bg-[#121b2c] p-2">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={roundDraft.imageUrl}
                         alt={`Tabla Fecha ${selectedRound}`}
-                        className="mx-auto max-h-52 w-full rounded-lg bg-white object-contain"
+                        className="mx-auto max-h-52 w-full rounded-lg bg-[#0d1422] object-contain"
                       />
                     </div>
                   ) : (
-                    <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-500">
+                    <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-500/60 bg-[#121b2c] text-xs text-slate-400">
                       Sin imagen en Fecha {selectedRound}
                     </div>
                   )}
@@ -511,7 +511,7 @@ function ChampionshipEditorPanel({
                       <button
                         type="button"
                         onClick={() => void handleRemoveImage()}
-                        className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700 hover:bg-red-100"
+                        className="rounded-xl border border-red-400/40 bg-red-500/15 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors hover:bg-red-600 hover:text-white"
                       >
                         Quitar imagen
                       </button>
@@ -529,7 +529,7 @@ function ChampionshipEditorPanel({
                     <button
                       type="button"
                       onClick={() => void handleApplyImageUrl()}
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                      className="rounded-xl border border-[#38bdf8]/35 bg-[#1e3a5f] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#254975]"
                     >
                       Aplicar URL
                     </button>
@@ -540,7 +540,7 @@ function ChampionshipEditorPanel({
               <div className="space-y-4">
                 <form
                   onSubmit={handleAddOrUpdateStanding}
-                  className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5"
+                  className="space-y-2.5 rounded-2xl border border-slate-600/50 bg-[#121b2c] p-3.5"
                 >
                   <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     <input
@@ -625,7 +625,7 @@ function ChampionshipEditorPanel({
                         <option value="Silver League">Silver League</option>
                       </select>
                     ) : (
-                      <span className="text-xs text-slate-500">
+                      <span className="text-xs text-slate-400">
                         Se ordena por puntos.
                       </span>
                     )}
@@ -634,14 +634,14 @@ function ChampionshipEditorPanel({
                         <button
                           type="button"
                           onClick={resetStandingForm}
-                          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"
+                          className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-3 py-2 text-xs font-semibold text-slate-100 hover:bg-[#283a58]"
                         >
                           Cancelar
                         </button>
                       )}
                       <button
                         type="submit"
-                        className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                        className="rounded-xl border border-[#38bdf8]/35 bg-[#1e3a5f] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#254975]"
                       >
                         {editingStandingId ? 'Guardar piloto' : 'Agregar piloto'}
                       </button>
@@ -650,9 +650,9 @@ function ChampionshipEditorPanel({
                 </form>
 
                 {roundDraft.manualStandings.length > 0 && (
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-auto rounded-xl border border-slate-600/50">
                     <table className="w-full min-w-[520px] text-left text-xs">
-                      <thead className="bg-slate-100 font-bold uppercase text-slate-600">
+                      <thead className="bg-[#0f1726] font-bold uppercase text-slate-200">
                         <tr>
                           <th className="px-3 py-2">Pos</th>
                           <th className="px-3 py-2">Piloto</th>
@@ -666,21 +666,21 @@ function ChampionshipEditorPanel({
                         {roundDraft.manualStandings.map((row, idx) => (
                           <tr
                             key={row.id}
-                            className="border-t border-slate-100 odd:bg-white even:bg-slate-50/70"
+                            className="border-t border-slate-700/60 odd:bg-[#1a253a] even:bg-[#141d2e]"
                           >
-                            <td className="px-3 py-2 font-bold tabular-nums text-[#1d4ed8]">
+                            <td className="px-3 py-2 font-bold tabular-nums text-[#38bdf8]">
                               {idx + 1}
                             </td>
-                            <td className="px-3 py-2 font-semibold text-slate-900">
+                            <td className="px-3 py-2 font-semibold text-slate-50">
                               {row.pilotName}
                             </td>
-                            <td className="px-3 py-2 text-slate-600">
+                            <td className="px-3 py-2 text-slate-300">
                               {row.carModel} #{row.carNumber}
                             </td>
-                            <td className="px-3 py-2 text-right tabular-nums text-slate-700">
+                            <td className="px-3 py-2 text-right tabular-nums text-slate-200">
                               {row.wins}
                             </td>
-                            <td className="px-3 py-2 text-right font-extrabold tabular-nums text-[#0c2348]">
+                            <td className="px-3 py-2 text-right font-extrabold tabular-nums text-[#38bdf8]">
                               {row.points}
                             </td>
                             <td className="px-3 py-2 text-right">
@@ -699,7 +699,7 @@ function ChampionshipEditorPanel({
                                     setSStarted(String(row.racesStarted));
                                     setSSubLeague(row.subLeague ?? '');
                                   }}
-                                  className="rounded-lg bg-[#1d4ed8]/10 px-2 py-1 text-[11px] font-semibold text-[#1d4ed8]"
+                                  className="rounded-lg border border-[#38bdf8]/35 bg-[#38bdf8]/15 px-2 py-1 text-[11px] font-semibold text-sky-200 hover:bg-[#38bdf8]/30 hover:text-white"
                                 >
                                   Editar
                                 </button>
@@ -707,7 +707,7 @@ function ChampionshipEditorPanel({
                                   type="button"
                                   aria-label={`Eliminar ${row.pilotName}`}
                                   onClick={() => void handleDeleteStanding(row.id)}
-                                  className="rounded-lg bg-red-50 p-1.5 text-red-600 hover:bg-red-600 hover:text-white"
+                                  className="rounded-lg border border-red-400/35 bg-red-500/15 p-1.5 text-red-200 hover:bg-red-600 hover:text-white"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -723,12 +723,12 @@ function ChampionshipEditorPanel({
             )}
 
             {/* Barra de acciones por Fecha (Guardar / Publicar / Borrar publicación) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-600/50 pt-3.5">
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => void handleSaveRoundDraft()}
-                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                  className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-3.5 py-2 text-xs font-bold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
                 >
                   Guardar Fecha {selectedRound}
                 </button>
@@ -738,7 +738,7 @@ function ChampionshipEditorPanel({
                   className={cn(
                     'rounded-xl px-4 py-2 text-xs font-bold transition-colors',
                     roundDraft.isPublished
-                      ? 'border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                      ? 'border border-amber-400/35 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
                       : 'bg-emerald-600 text-white hover:bg-emerald-700'
                   )}
                 >
@@ -752,7 +752,7 @@ function ChampionshipEditorPanel({
                 <button
                   type="button"
                   onClick={() => void handleDeleteRound()}
-                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700 hover:bg-red-600 hover:text-white"
+                  className="rounded-xl border border-red-400/40 bg-red-500/15 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors hover:bg-red-600 hover:text-white"
                 >
                   Borrar publicación Fecha {selectedRound}
                 </button>
@@ -761,9 +761,9 @@ function ChampionshipEditorPanel({
           </div>
         </div>
       ) : (
-        <div className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-3 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
               Nombre del campeonato
             </label>
             <input
@@ -773,7 +773,7 @@ function ChampionshipEditorPanel({
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
               Temporada
             </label>
             <input
@@ -783,7 +783,7 @@ function ChampionshipEditorPanel({
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
               Estado
             </label>
             <select
@@ -797,7 +797,7 @@ function ChampionshipEditorPanel({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
               Simulador
             </label>
             <select
@@ -810,7 +810,7 @@ function ChampionshipEditorPanel({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
               Clase
             </label>
             <select
@@ -824,7 +824,7 @@ function ChampionshipEditorPanel({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
               Día y horario
             </label>
             <input
@@ -835,7 +835,7 @@ function ChampionshipEditorPanel({
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                 Arancel ARS
               </label>
               <input
@@ -846,7 +846,7 @@ function ChampionshipEditorPanel({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                 Fechas
               </label>
               <input
@@ -858,7 +858,7 @@ function ChampionshipEditorPanel({
             </div>
           </div>
           <div className="sm:col-span-2">
-            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
               Descripción
             </label>
             <textarea
@@ -872,7 +872,7 @@ function ChampionshipEditorPanel({
             <button
               type="button"
               onClick={() => void handleSaveChampDraft()}
-              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+              className="rounded-xl border border-[#38bdf8]/35 bg-[#1e3a5f] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#254975]"
             >
               Guardar detalles
             </button>
@@ -881,14 +881,14 @@ function ChampionshipEditorPanel({
       )}
 
       {/* Barra final de publicación del campeonato */}
-      <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <span
             className={cn(
               'inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold',
               isPublished
-                ? 'bg-emerald-100 text-emerald-800'
-                : 'bg-amber-100 text-amber-800'
+                ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
+                : 'border border-amber-400/35 bg-amber-500/15 text-amber-200'
             )}
           >
             {isPublished ? 'Publicado en /campeonatos' : 'Borrador — oculto para pilotos'}
@@ -896,7 +896,7 @@ function ChampionshipEditorPanel({
           <div className="mt-1">
             <Link
               href="/campeonatos"
-              className="text-xs font-semibold text-[#1d4ed8] underline-offset-2 hover:underline"
+              className="text-xs font-semibold text-[#38bdf8] underline-offset-2 hover:underline"
             >
               Ver en /campeonatos
             </Link>
@@ -908,7 +908,7 @@ function ChampionshipEditorPanel({
             <button
               type="button"
               onClick={() => void handleUnpublishChampionship()}
-              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800 hover:bg-amber-100"
+              className="rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-500/25"
             >
               Despublicar
             </button>
@@ -916,7 +916,7 @@ function ChampionshipEditorPanel({
             <button
               type="button"
               onClick={() => void handleSaveChampDraft()}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
+              className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-4 py-2.5 text-xs font-bold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
             >
               Guardar borrador
             </button>
@@ -988,7 +988,7 @@ export function AdminChampionshipsManager({ onFlash }: AdminChampionshipsManager
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-slate-600 sm:text-sm">
+        <p className="text-xs text-slate-300 sm:text-sm">
           Creá el campeonato, cargá las tablas de <strong>Fecha 1 a Fecha 4</strong>,
           guardá y publicalo. Podés editar, despublicar o borrar en cualquier momento.
         </p>
@@ -1004,9 +1004,9 @@ export function AdminChampionshipsManager({ onFlash }: AdminChampionshipsManager
       {createOpen && (
         <form
           onSubmit={handleCreate}
-          className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+          className="space-y-3 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4 sm:p-5"
         >
-          <h3 className="text-base font-bold text-slate-900">Nuevo campeonato</h3>
+          <h3 className="text-base font-bold text-slate-50">Nuevo campeonato</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <input
               required
@@ -1081,7 +1081,7 @@ export function AdminChampionshipsManager({ onFlash }: AdminChampionshipsManager
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600"
+              className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
             >
               Cancelar
             </button>
@@ -1108,37 +1108,37 @@ export function AdminChampionshipsManager({ onFlash }: AdminChampionshipsManager
             <article
               key={champ.id}
               className={cn(
-                'overflow-hidden rounded-2xl border bg-white transition-shadow',
-                isOpen ? 'border-[#1d4ed8]/40 shadow-sm' : 'border-slate-200'
+                'overflow-hidden rounded-2xl border bg-[#1a253a] transition-colors',
+                isOpen ? 'border-[#38bdf8]/55 shadow-sm' : 'border-slate-600/50'
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-md bg-[#1d4ed8]/10 px-2 py-0.5 text-[10px] font-bold text-[#0c2348]">
+                    <span className="rounded-md border border-[#38bdf8]/35 bg-[#38bdf8]/15 px-2 py-0.5 text-[10px] font-bold text-sky-200">
                       {[champ.seasonCode, RACE_CLASS_LABELS[champ.raceClass]].filter(Boolean).join(' · ')}
                     </span>
                     <span
                       className={cn(
                         'rounded-md px-2 py-0.5 text-[10px] font-bold',
                         isPublished
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
+                          : 'border border-amber-400/35 bg-amber-500/15 text-amber-200'
                       )}
                     >
                       {isPublished ? 'Publicado' : 'Borrador'}
                     </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                    <span className="rounded-md border border-slate-500/40 bg-slate-700/60 px-2 py-0.5 text-[10px] font-semibold text-slate-200">
                       {publishedRoundsCount}/4 fechas publicadas
                     </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                    <span className="rounded-md border border-slate-500/40 bg-slate-700/60 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
                       {STATUS_LABELS[champ.status]}
                     </span>
                   </div>
-                  <h3 className="mt-1.5 text-base font-bold text-slate-900">
+                  <h3 className="mt-1.5 text-base font-bold text-slate-50">
                     {champ.name}
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-400">
                     {champ.raceDay} · {formatArs(champ.entryFeeArs)}
                   </p>
                 </div>
@@ -1150,8 +1150,8 @@ export function AdminChampionshipsManager({ onFlash }: AdminChampionshipsManager
                     className={cn(
                       'rounded-xl px-3.5 py-2 text-xs font-bold transition-colors',
                       isOpen
-                        ? 'bg-[#0c2348] text-white'
-                        : 'bg-[#1d4ed8]/10 text-[#1d4ed8] hover:bg-[#1d4ed8] hover:text-white'
+                        ? 'bg-[#1d4ed8] text-white'
+                        : 'border border-[#38bdf8]/40 bg-[#38bdf8]/15 text-sky-200 hover:bg-[#38bdf8]/30 hover:text-white'
                     )}
                   >
                     {isOpen ? 'Minimizar' : 'Editar'}
@@ -1165,7 +1165,7 @@ export function AdminChampionshipsManager({ onFlash }: AdminChampionshipsManager
                       await refresh();
                       onFlash('Campeonato eliminado definitivamente.');
                     }}
-                    className="rounded-xl bg-red-50 p-2 text-red-600 hover:bg-red-600 hover:text-white"
+                    className="rounded-xl border border-red-400/40 bg-red-500/15 p-2 text-red-200 transition-colors hover:bg-red-600 hover:text-white"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

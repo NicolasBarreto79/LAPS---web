@@ -10,7 +10,7 @@ import { cn, compressImageToDataUrl } from '@/lib/utils';
 import type { HomeBannerSlide } from '@/types/laps';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+  'w-full rounded-xl border border-slate-500/60 bg-[#0d1422] px-3 py-2 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm';
 
 const LINK_OPTIONS = [
   { href: '/campeonatos', label: 'Ver campeonatos', optionLabel: 'Campeonatos (/campeonatos)' },
@@ -168,22 +168,22 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-slate-50">
               Carrusel principal de Inicio
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-400">
               Formatos panorámicos (16:9). Cambiá imágenes, títulos, orden o botón.
             </p>
           </div>
           {isDirty && (
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+            <span className="rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
               Cambios sin guardar
             </span>
           )}
         </div>
 
         {draftBanners.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-500">
+          <div className="rounded-2xl border border-dashed border-slate-500/60 bg-[#1a253a] p-6 text-center text-xs text-slate-400">
             No hay banners configurados. Agregá una imagen abajo o restaurá los originales.
           </div>
         ) : (
@@ -191,9 +191,9 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
             {draftBanners.map((slide, idx) => (
               <div
                 key={slide.id}
-                className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center"
+                className="flex flex-col gap-3 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-3.5 sm:flex-row sm:items-center"
               >
-                <div className="aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:w-44">
+                <div className="aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl border border-slate-600/50 bg-[#0d1422] sm:w-44">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={slide.imageUrl}
@@ -238,7 +238,7 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-[#1d4ed8]/25 bg-sky-50 px-3 py-1.5 text-xs font-bold text-[#0c2348] hover:bg-[#0c2348] hover:text-white">
+                    <label className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-3 py-1.5 text-xs font-bold text-sky-200 transition-colors hover:bg-[#38bdf8]/30 hover:text-white">
                       <span>
                         {uploadingId === slide.id ? 'Procesando...' : 'Cambiar imagen'}
                       </span>
@@ -258,7 +258,7 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
                       type="button"
                       disabled={idx === 0}
                       onClick={() => moveSlide(idx, -1)}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                      className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-3 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58] disabled:opacity-40"
                     >
                       Subir
                     </button>
@@ -266,7 +266,7 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
                       type="button"
                       disabled={idx === draftBanners.length - 1}
                       onClick={() => moveSlide(idx, 1)}
-                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                      className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-3 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58] disabled:opacity-40"
                     >
                       Bajar
                     </button>
@@ -274,7 +274,7 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
                       type="button"
                       aria-label={`Eliminar banner ${slide.title}`}
                       onClick={() => removeSlide(slide.id)}
-                      className="ml-auto rounded-xl border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-600 hover:text-white"
+                      className="ml-auto rounded-xl border border-red-400/40 bg-red-500/15 p-1.5 text-red-200 transition-colors hover:bg-red-600 hover:text-white"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -286,8 +286,8 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
         )}
 
         {/* Agregar nuevo banner */}
-        <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="space-y-2.5 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
             Agregar nuevo banner
           </p>
           <div className="grid gap-2 sm:grid-cols-12">
@@ -307,7 +307,7 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
               <button
                 type="button"
                 onClick={handleAddBannerUrl}
-                className="flex-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                className="flex-1 rounded-xl border border-[#38bdf8]/35 bg-[#1e3a5f] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#254975]"
               >
                 Agregar
               </button>
@@ -334,7 +334,7 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
           <button
             type="button"
             onClick={() => void handleRestoreDefaults()}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
           >
             Restaurar originales
           </button>
@@ -349,11 +349,11 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
       </div>
 
       {/* Divisor limpio */}
-      <div className="border-t border-slate-200 pt-5">
-        <h3 className="text-sm font-bold text-slate-900">
+      <div className="border-t border-slate-600/50 pt-5">
+        <h3 className="text-sm font-bold text-slate-50">
           Video destacado de YouTube
         </h3>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-xs text-slate-400">
           Pegá el link de transmisión o carrera destacada para mostrar en Inicio.
         </p>
 
@@ -385,7 +385,7 @@ export function AdminHomeBannersManager({ onFlash }: AdminHomeBannersManagerProp
                   await refresh();
                   onFlash('Se limpió el link de YouTube.');
                 }}
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:flex-none"
+                className="flex-1 rounded-xl border border-slate-500/50 bg-[#1f2d45] px-3.5 py-2.5 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58] sm:flex-none"
               >
                 Limpiar
               </button>

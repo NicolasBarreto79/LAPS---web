@@ -25,12 +25,12 @@ import type {
 } from '@/types/laps';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+  'w-full rounded-xl border border-slate-500/60 bg-[#0d1422] px-3 py-2 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm';
 
 const STATUS_STYLE: Record<RegistrationStatus, string> = {
-  pending_review: 'bg-amber-100 text-amber-800',
-  approved: 'bg-emerald-100 text-emerald-800',
-  rejected: 'bg-red-100 text-red-700',
+  pending_review: 'border border-amber-400/35 bg-amber-500/15 text-amber-200',
+  approved: 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200',
+  rejected: 'border border-red-400/35 bg-red-500/15 text-red-200',
 };
 
 interface AdminRegistrationsManagerProps {
@@ -341,15 +341,15 @@ export function AdminRegistrationsManager({
   return (
     <div className="space-y-5">
       {/* Bloque 1: Inscripciones para pilotos */}
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="space-y-3 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-slate-50">
               Inscripciones para pilotos
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-400">
               Solo las inscripciones marcadas como <strong>Publicada</strong> aparecen en{' '}
-              <code className="font-semibold">/inscripcion</code>.
+              <code className="font-semibold text-sky-200">/inscripcion</code>.
             </p>
           </div>
           <button
@@ -361,7 +361,7 @@ export function AdminRegistrationsManager({
             className={cn(
               'shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors',
               creatingOpen
-                ? 'border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'border border-slate-500/50 bg-[#1f2d45] text-slate-100 hover:border-slate-400/60 hover:bg-[#283a58]'
                 : 'bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white hover:opacity-95'
             )}
           >
@@ -371,13 +371,13 @@ export function AdminRegistrationsManager({
 
         {/* Formulario colapsable de creación */}
         {creatingOpen && (
-          <div className="space-y-3 rounded-2xl border border-sky-200 bg-sky-50/50 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#0c2348]">
+          <div className="space-y-3 rounded-2xl border border-[#38bdf8]/40 bg-[#121b2c] p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#38bdf8]">
               Nueva inscripción
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block space-y-1 sm:col-span-2">
-                <span className="text-[11px] font-semibold text-slate-700">Nombre</span>
+                <span className="text-[11px] font-semibold text-slate-200">Nombre</span>
                 <input
                   type="text"
                   value={newName}
@@ -387,7 +387,7 @@ export function AdminRegistrationsManager({
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">Plataforma</span>
+                <span className="text-[11px] font-semibold text-slate-200">Plataforma</span>
                 <select
                   value={newSimulator}
                   onChange={(e) => {
@@ -402,7 +402,7 @@ export function AdminRegistrationsManager({
                 </select>
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">Clase</span>
+                <span className="text-[11px] font-semibold text-slate-200">Clase</span>
                 {newSimulator === 'rFactor' ? (
                   <select
                     value={newRaceClass === 'Automobilista' ? 'C1' : newRaceClass}
@@ -422,7 +422,7 @@ export function AdminRegistrationsManager({
                 )}
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">Día y horario</span>
+                <span className="text-[11px] font-semibold text-slate-200">Día y horario</span>
                 <input
                   type="text"
                   value={newRaceDay}
@@ -432,7 +432,7 @@ export function AdminRegistrationsManager({
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">
+                <span className="text-[11px] font-semibold text-slate-200">
                   Fecha de inicio
                 </span>
                 <input
@@ -441,12 +441,12 @@ export function AdminRegistrationsManager({
                   onChange={(e) => setNewStartDate(e.target.value)}
                   className={INPUT_CLASS}
                 />
-                <span className="block text-[10px] text-slate-500">
+                <span className="block text-[10px] text-slate-400">
                   Alimenta el contador de próxima fecha del Inicio.
                 </span>
               </label>
               <label className="block space-y-1 sm:col-span-2">
-                <span className="text-[11px] font-semibold text-slate-700">Arancel ARS</span>
+                <span className="text-[11px] font-semibold text-slate-200">Arancel ARS</span>
                 <input
                   type="number"
                   min={0}
@@ -459,7 +459,7 @@ export function AdminRegistrationsManager({
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-[11px] font-semibold text-slate-700">
+              <span className="text-[11px] font-semibold text-slate-200">
                 Descripción breve
               </span>
               <textarea
@@ -477,14 +477,14 @@ export function AdminRegistrationsManager({
                   resetCreateForm();
                   setCreatingOpen(false);
                 }}
-                className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-3.5 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={() => void handleCreate(false)}
-                className="rounded-xl border border-slate-300 bg-slate-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-900"
+                className="rounded-xl border border-[#38bdf8]/35 bg-[#1e3a5f] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#254975]"
               >
                 Crear borrador
               </button>
@@ -502,7 +502,7 @@ export function AdminRegistrationsManager({
         {/* Listado editable */}
         <div className="space-y-2">
           {sortedChamps.length === 0 ? (
-            <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
+            <p className="rounded-xl border border-slate-600/50 bg-[#121b2c] p-4 text-center text-xs text-slate-400">
               No hay inscripciones cargadas todavía.
             </p>
           ) : (
@@ -517,8 +517,8 @@ export function AdminRegistrationsManager({
                   className={cn(
                     'rounded-xl border transition-colors',
                     isEditing
-                      ? 'border-[#1d4ed8]/40 bg-sky-50/40'
-                      : 'border-slate-200 bg-slate-50/70'
+                      ? 'border-[#38bdf8]/50 bg-[#14223a]'
+                      : 'border-slate-600/50 bg-[#121b2c]'
                   )}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
@@ -528,19 +528,19 @@ export function AdminRegistrationsManager({
                           className={cn(
                             'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide',
                             isFinished
-                              ? 'bg-slate-200 text-slate-600'
+                              ? 'border border-slate-500/40 bg-slate-700/60 text-slate-300'
                               : isOpen
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-slate-200 text-slate-700'
+                                ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
+                                : 'border border-slate-500/40 bg-slate-700/60 text-slate-200'
                           )}
                         >
                           {isFinished ? 'Finalizado' : isOpen ? 'Publicada' : 'Oculta'}
                         </span>
-                        <p className="truncate text-xs font-bold text-slate-900 sm:text-sm">
+                        <p className="truncate text-xs font-bold text-slate-50 sm:text-sm">
                           {champ.name}
                         </p>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
+                      <p className="mt-0.5 text-[11px] text-slate-400">
                         {champ.simulator} · {champ.raceClass} · {champ.raceDay} · Inicio{' '}
                         {formatDateNumericAr(champ.startDate)} · {formatArs(champ.entryFeeArs)}
                       </p>
@@ -554,7 +554,7 @@ export function AdminRegistrationsManager({
                           'rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors',
                           isEditing
                             ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
-                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                            : 'border-slate-500/50 bg-[#1f2d45] text-slate-100 hover:border-slate-400/60 hover:bg-[#283a58]'
                         )}
                       >
                         {isEditing ? 'Cerrando' : 'Editar'}
@@ -566,7 +566,7 @@ export function AdminRegistrationsManager({
                         className={cn(
                           'rounded-xl px-3 py-1.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                           isOpen
-                            ? 'border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                            ? 'border border-amber-400/35 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25'
                             : 'bg-emerald-600 text-white hover:bg-emerald-700'
                         )}
                       >
@@ -576,7 +576,7 @@ export function AdminRegistrationsManager({
                         type="button"
                         onClick={() => void handleDeleteChamp(champ)}
                         aria-label={`Eliminar ${champ.name}`}
-                        className="rounded-xl border border-red-200 bg-red-50 p-1.5 text-red-600 transition-colors hover:bg-red-600 hover:text-white"
+                        className="rounded-xl border border-red-400/40 bg-red-500/15 p-1.5 text-red-200 transition-colors hover:bg-red-600 hover:text-white"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -585,10 +585,10 @@ export function AdminRegistrationsManager({
 
                   {/* Editor inline */}
                   {isEditing && (
-                    <div className="space-y-3 border-t border-slate-200 bg-white p-3.5 rounded-b-xl">
+                    <div className="space-y-3 border-t border-slate-600/50 bg-[#1a253a] p-3.5 rounded-b-xl">
                       <div className="grid gap-3 sm:grid-cols-2">
                         <label className="block space-y-1 sm:col-span-2">
-                          <span className="text-[11px] font-semibold text-slate-700">
+                          <span className="text-[11px] font-semibold text-slate-200">
                             Nombre
                           </span>
                           <input
@@ -599,7 +599,7 @@ export function AdminRegistrationsManager({
                           />
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[11px] font-semibold text-slate-700">
+                          <span className="text-[11px] font-semibold text-slate-200">
                             Plataforma
                           </span>
                           <select
@@ -620,7 +620,7 @@ export function AdminRegistrationsManager({
                           </select>
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[11px] font-semibold text-slate-700">
+                          <span className="text-[11px] font-semibold text-slate-200">
                             Clase
                           </span>
                           {editSimulator === 'rFactor' ? (
@@ -646,7 +646,7 @@ export function AdminRegistrationsManager({
                           )}
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[11px] font-semibold text-slate-700">
+                          <span className="text-[11px] font-semibold text-slate-200">
                             Estado
                           </span>
                           <select
@@ -662,7 +662,7 @@ export function AdminRegistrationsManager({
                           </select>
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[11px] font-semibold text-slate-700">
+                          <span className="text-[11px] font-semibold text-slate-200">
                             Día y horario
                           </span>
                           <input
@@ -673,7 +673,7 @@ export function AdminRegistrationsManager({
                           />
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[11px] font-semibold text-slate-700">
+                          <span className="text-[11px] font-semibold text-slate-200">
                             Fecha de inicio
                           </span>
                           <input
@@ -682,12 +682,12 @@ export function AdminRegistrationsManager({
                             onChange={(e) => setEditStartDate(e.target.value)}
                             className={INPUT_CLASS}
                           />
-                          <span className="block text-[10px] text-slate-500">
+                          <span className="block text-[10px] text-slate-400">
                             Alimenta el contador de próxima fecha del Inicio.
                           </span>
                         </label>
                         <label className="block space-y-1">
-                          <span className="text-[11px] font-semibold text-slate-700">
+                          <span className="text-[11px] font-semibold text-slate-200">
                             Arancel ARS
                           </span>
                           <input
@@ -701,7 +701,7 @@ export function AdminRegistrationsManager({
                         </label>
                       </div>
                       <label className="block space-y-1">
-                        <span className="text-[11px] font-semibold text-slate-700">
+                        <span className="text-[11px] font-semibold text-slate-200">
                           Descripción
                         </span>
                         <textarea
@@ -715,14 +715,14 @@ export function AdminRegistrationsManager({
                         <button
                           type="button"
                           onClick={() => setEditingId(null)}
-                          className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                          className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-3.5 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
                         >
                           Cancelar
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleSaveEdit(champ, false)}
-                          className="rounded-xl border border-slate-300 bg-slate-800 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-900"
+                          className="rounded-xl border border-[#38bdf8]/35 bg-[#1e3a5f] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#254975]"
                         >
                           Guardar cambios
                         </button>
@@ -746,30 +746,30 @@ export function AdminRegistrationsManager({
       </div>
 
       {/* Bloque 2: Datos de transferencia y templates de pintura (colapsable) */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-slate-50">
               Datos de transferencia, WhatsApp y templates
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-400">
               Alias, CBU, banco, titular, número de WhatsApp (comprobantes y ayuda) y enlaces de templates.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setPaymentOpen((prev) => !prev)}
-            className="shrink-0 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            className="shrink-0 rounded-xl border border-slate-500/50 bg-[#1f2d45] px-3.5 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
           >
             {paymentOpen ? 'Minimizar' : 'Editar datos'}
           </button>
         </div>
 
         {paymentOpen && (
-          <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+          <div className="mt-4 space-y-3 border-t border-slate-600/50 pt-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">Alias</span>
+                <span className="text-[11px] font-semibold text-slate-200">Alias</span>
                 <input
                   type="text"
                   value={bankAlias}
@@ -779,7 +779,7 @@ export function AdminRegistrationsManager({
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">CBU / CVU</span>
+                <span className="text-[11px] font-semibold text-slate-200">CBU / CVU</span>
                 <input
                   type="text"
                   value={bankCbu}
@@ -789,7 +789,7 @@ export function AdminRegistrationsManager({
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">
+                <span className="text-[11px] font-semibold text-slate-200">
                   Banco / Billetera
                 </span>
                 <input
@@ -801,7 +801,7 @@ export function AdminRegistrationsManager({
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">Titular</span>
+                <span className="text-[11px] font-semibold text-slate-200">Titular</span>
                 <input
                   type="text"
                   value={bankHolder}
@@ -811,7 +811,7 @@ export function AdminRegistrationsManager({
                 />
               </label>
               <label className="block space-y-1 sm:col-span-2">
-                <span className="text-[11px] font-semibold text-slate-700">
+                <span className="text-[11px] font-semibold text-slate-200">
                   Número de WhatsApp de la liga (comprobantes y ayuda)
                 </span>
                 <input
@@ -821,12 +821,12 @@ export function AdminRegistrationsManager({
                   placeholder="Ej: 5491138452090"
                   className={cn(INPUT_CLASS, 'tabular-nums')}
                 />
-                <span className="block text-[11px] text-slate-500">
+                <span className="block text-[11px] text-slate-400">
                   Formato internacional sin + ni espacios (código de país + área + número). Se usa en el botón de comprobante y en todos los botones de WhatsApp.
                 </span>
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">
+                <span className="text-[11px] font-semibold text-slate-200">
                   Link templates rFactor (C1 / C2)
                 </span>
                 <input
@@ -838,7 +838,7 @@ export function AdminRegistrationsManager({
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-[11px] font-semibold text-slate-700">
+                <span className="text-[11px] font-semibold text-slate-200">
                   Link templates Automobilista (AMS)
                 </span>
                 <input
@@ -879,7 +879,7 @@ export function AdminRegistrationsManager({
         />
 
         {filteredRegs.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+          <p className="rounded-2xl border border-slate-600/50 bg-[#1a253a] p-6 text-center text-sm text-slate-400">
             No hay inscripciones en este estado.
           </p>
         ) : (
@@ -894,12 +894,12 @@ export function AdminRegistrationsManager({
               return (
                 <article
                   key={reg.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4"
+                  className="rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold tabular-nums text-[#1d4ed8]">
+                        <span className="text-xs font-bold tabular-nums text-[#38bdf8]">
                           {reg.receiptCode}
                         </span>
                         <span
@@ -915,8 +915,8 @@ export function AdminRegistrationsManager({
                             className={cn(
                               'rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
                               reg.skinChoice === 'custom_skin'
-                                ? 'bg-sky-100 text-[#0c2348]'
-                                : 'bg-slate-100 text-slate-700'
+                                ? 'border border-[#38bdf8]/35 bg-[#38bdf8]/15 text-sky-200'
+                                : 'border border-slate-500/40 bg-slate-700/60 text-slate-200'
                             )}
                           >
                             {reg.skinChoice === 'custom_skin'
@@ -925,26 +925,26 @@ export function AdminRegistrationsManager({
                           </span>
                         )}
                       </div>
-                      <h3 className="mt-1.5 text-base font-bold text-slate-900">
+                      <h3 className="mt-1.5 text-base font-bold text-slate-50">
                         {reg.pilotName}
                       </h3>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-slate-300">
                         {reg.championshipName} · {reg.simulator} ·{' '}
                         {reg.raceClass === 'C1+C2'
                           ? 'C1 + C2 (Ambas clases)'
                           : reg.raceClass}
                         {vehicleLabel ? ` · ${vehicleLabel}` : ''}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-slate-400">
                         {reg.email} · {reg.whatsapp} · {formatDateAr(reg.createdAt, true)} hs
                       </p>
                     </div>
                     <div className="text-left sm:text-right">
-                      <span className="block text-lg font-bold tabular-nums text-[#0c2348]">
+                      <span className="block text-lg font-bold tabular-nums text-[#38bdf8]">
                         {formatArs(reg.amountArs)}
                       </span>
                       {reg.transferReference && (
-                        <span className="block text-xs tabular-nums text-slate-600">
+                        <span className="block text-xs tabular-nums text-slate-300">
                           Ref: {reg.transferReference}
                         </span>
                       )}
@@ -953,7 +953,7 @@ export function AdminRegistrationsManager({
                           href={reg.receiptUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-1 inline-block text-xs font-semibold text-[#1d4ed8] underline hover:text-[#0c2348]"
+                          className="mt-1 inline-block text-xs font-semibold text-[#38bdf8] underline hover:text-white"
                         >
                           Ver comprobante
                         </a>
@@ -961,7 +961,7 @@ export function AdminRegistrationsManager({
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-600/50 bg-[#121b2c] p-2.5">
                     <input
                       type="text"
                       value={noteByRegId[reg.id] ?? reg.adminNotes}
@@ -969,7 +969,7 @@ export function AdminRegistrationsManager({
                         setNoteByRegId((prev) => ({ ...prev, [reg.id]: e.target.value }))
                       }
                       placeholder="Nota interna..."
-                      className="min-w-0 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 sm:min-w-[200px] sm:flex-1 sm:text-xs"
+                      className="min-w-0 w-full rounded-xl border border-slate-500/60 bg-[#0d1422] px-3 py-2 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:min-w-[200px] sm:flex-1 sm:text-xs"
                     />
                     <button
                       type="button"
@@ -981,7 +981,7 @@ export function AdminRegistrationsManager({
                     <button
                       type="button"
                       onClick={() => void handleReviewRegistration(reg.id, 'rejected')}
-                      className="flex-1 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-600 hover:text-white sm:flex-none"
+                      className="flex-1 rounded-xl border border-red-400/40 bg-red-500/15 px-3.5 py-2 text-xs font-semibold text-red-200 transition-colors hover:bg-red-600 hover:text-white sm:flex-none"
                     >
                       Rechazar
                     </button>
@@ -990,7 +990,7 @@ export function AdminRegistrationsManager({
                       onClick={() => void handleDeleteRegistration(reg)}
                       aria-label={`Eliminar inscripción de ${reg.pilotName}`}
                       title="Eliminar inscripción"
-                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-600 hover:text-white"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-400/40 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-200 transition-colors hover:bg-red-600 hover:text-white"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Eliminar</span>

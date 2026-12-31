@@ -13,10 +13,10 @@ import type {
 } from '@/types/laps';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+  'w-full rounded-xl border border-slate-500/60 bg-[#0d1422] px-3 py-2 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm';
 
 const LABEL_CLASS =
-  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600';
+  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-300';
 
 function createEmptySeason(defaultSeason: string): UpcomingSeasonCard {
   return {
@@ -184,7 +184,7 @@ export function AdminUpcomingSeasonsManager({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-slate-300">
           Cargá la foto del auto o mod, horario, fecha de inicio y el calendario con los circuitos de cada fecha.
         </p>
         <button
@@ -193,7 +193,7 @@ export function AdminUpcomingSeasonsManager({
           className={cn(
             'shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors',
             editingId === '__new__'
-              ? 'border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
+              ? 'border border-slate-500/50 bg-[#1f2d45] text-slate-100 hover:border-slate-400/60 hover:bg-[#283a58]'
               : 'bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white'
           )}
         >
@@ -203,9 +203,9 @@ export function AdminUpcomingSeasonsManager({
 
       {/* Formulario de alta / edición */}
       {draft && (
-        <div className="space-y-4 rounded-2xl border border-[#1d4ed8]/30 bg-sky-50/40 p-4">
+        <div className="space-y-4 rounded-2xl border border-[#38bdf8]/40 bg-[#1a253a] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-slate-50">
               {editingId === '__new__'
                 ? 'Nuevo campeonato por arrancar'
                 : `Editando: ${draft.title || 'Sin título'}`}
@@ -213,7 +213,7 @@ export function AdminUpcomingSeasonsManager({
             <button
               type="button"
               onClick={closeEditor}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+              className="rounded-lg border border-slate-500/50 bg-[#1f2d45] px-3 py-1 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
             >
               Cancelar
             </button>
@@ -338,17 +338,17 @@ export function AdminUpcomingSeasonsManager({
           </div>
 
           {/* Imagen del auto o mod */}
-          <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:grid-cols-12 sm:items-center">
+          <div className="grid gap-3 rounded-xl border border-slate-600/50 bg-[#121b2c] p-3.5 sm:grid-cols-12 sm:items-center">
             <div className="space-y-2 sm:col-span-8">
               <span className={LABEL_CLASS}>Imagen del auto o mod</span>
               <input
                 type="file"
                 accept="image/*"
                 onChange={(e) => void handleUploadImage(e.target.files?.[0] ?? null)}
-                className="block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0c2348] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#1d4ed8]"
+                className="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1d4ed8] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#2563eb]"
               />
               {uploadingImage && (
-                <p className="text-xs font-semibold text-[#1d4ed8]">Procesando imagen...</p>
+                <p className="text-xs font-semibold text-[#38bdf8]">Procesando imagen...</p>
               )}
               <input
                 type="text"
@@ -360,7 +360,7 @@ export function AdminUpcomingSeasonsManager({
             </div>
             <div className="sm:col-span-4">
               {draft.imageUrl ? (
-                <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-600/50 bg-[#0d1422]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={draft.imageUrl}
@@ -369,7 +369,7 @@ export function AdminUpcomingSeasonsManager({
                   />
                 </div>
               ) : (
-                <div className="flex aspect-[16/10] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">
+                <div className="flex aspect-[16/10] items-center justify-center rounded-xl border border-dashed border-slate-500/60 bg-[#0d1422] text-xs text-slate-400">
                   Sin imagen
                 </div>
               )}
@@ -377,26 +377,26 @@ export function AdminUpcomingSeasonsManager({
           </div>
 
           {/* Calendario y circuitos */}
-          <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3.5">
+          <div className="space-y-2.5 rounded-xl border border-slate-600/50 bg-[#121b2c] p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className={cn(LABEL_CLASS, 'mb-0')}>Calendario y circuitos por fecha</span>
               <button
                 type="button"
                 onClick={addRound}
-                className="rounded-lg border border-[#1d4ed8]/30 bg-sky-50 px-3 py-1 text-xs font-bold text-[#0c2348] hover:bg-[#1d4ed8] hover:text-white"
+                className="rounded-lg border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-3 py-1 text-xs font-bold text-sky-200 transition-colors hover:bg-[#38bdf8]/30 hover:text-white"
               >
                 + Agregar fecha
               </button>
             </div>
 
             {draft.rounds.length === 0 ? (
-              <p className="text-xs text-slate-500">Sin fechas cargadas todavía.</p>
+              <p className="text-xs text-slate-400">Sin fechas cargadas todavía.</p>
             ) : (
               <div className="space-y-2">
                 {draft.rounds.map((round, idx) => (
                   <div
                     key={idx}
-                    className="grid gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 sm:grid-cols-12 sm:items-center"
+                    className="grid gap-2 rounded-xl border border-slate-600/50 bg-[#1a253a] p-2.5 sm:grid-cols-12 sm:items-center"
                   >
                     <div className="sm:col-span-1">
                       <input
@@ -446,7 +446,7 @@ export function AdminUpcomingSeasonsManager({
                         type="button"
                         aria-label={`Quitar fecha ${round.roundNumber}`}
                         onClick={() => removeRound(idx)}
-                        className="rounded-lg border border-red-200 bg-red-50 p-2 text-red-600 hover:bg-red-600 hover:text-white"
+                        className="rounded-lg border border-red-400/40 bg-red-500/15 p-2 text-red-200 transition-colors hover:bg-red-600 hover:text-white"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -461,14 +461,14 @@ export function AdminUpcomingSeasonsManager({
             <button
               type="button"
               onClick={closeEditor}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
             >
               Cancelar
             </button>
             <button
               type="button"
               onClick={() => void handleSave(false)}
-              className="rounded-xl border border-slate-300 bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-900"
+              className="rounded-xl border border-[#38bdf8]/35 bg-[#1e3a5f] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#254975]"
             >
               Guardar borrador
             </button>
@@ -485,7 +485,7 @@ export function AdminUpcomingSeasonsManager({
 
       {/* Listado de próximos campeonatos */}
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+        <p className="rounded-2xl border border-slate-600/50 bg-[#1a253a] p-6 text-center text-sm text-slate-400">
           No hay próximos campeonatos cargados todavía.
         </p>
       ) : (
@@ -493,10 +493,10 @@ export function AdminUpcomingSeasonsManager({
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-3"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="h-14 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
+                <div className="h-14 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-600/50 bg-[#0d1422]">
                   {item.imageUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -516,17 +516,17 @@ export function AdminUpcomingSeasonsManager({
                       className={cn(
                         'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase',
                         item.isPublished
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-slate-200 text-slate-700'
+                          ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200'
+                          : 'border border-slate-500/40 bg-slate-700/60 text-slate-200'
                       )}
                     >
                       {item.isPublished ? 'Publicado' : 'Oculto'}
                     </span>
-                    <p className="truncate text-sm font-bold text-slate-900">
+                    <p className="truncate text-sm font-bold text-slate-50">
                       {item.seasonCode} — {item.title}
                     </p>
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-slate-500">
+                  <p className="mt-0.5 truncate text-xs text-slate-400">
                     {item.simulator} · {item.raceClass} · {item.scheduleText} · {item.rounds.length}{' '}
                     {item.rounds.length === 1 ? 'fecha' : 'fechas'}
                   </p>
@@ -541,7 +541,7 @@ export function AdminUpcomingSeasonsManager({
                     'rounded-xl border px-3 py-1.5 text-xs font-semibold',
                     editingId === item.id
                       ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                      : 'border-slate-500/50 bg-[#1f2d45] text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]'
                   )}
                 >
                   {editingId === item.id ? 'Cerrando' : 'Editar'}
@@ -552,7 +552,7 @@ export function AdminUpcomingSeasonsManager({
                   className={cn(
                     'rounded-xl px-3 py-1.5 text-xs font-bold',
                     item.isPublished
-                      ? 'border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                      ? 'border border-amber-400/35 bg-amber-500/15 text-amber-200 transition-colors hover:bg-amber-500/25'
                       : 'bg-emerald-600 text-white hover:bg-emerald-700'
                   )}
                 >
@@ -562,7 +562,7 @@ export function AdminUpcomingSeasonsManager({
                   type="button"
                   aria-label={`Eliminar ${item.title}`}
                   onClick={() => void handleDelete(item)}
-                  className="rounded-xl border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-600 hover:text-white"
+                  className="rounded-xl border border-red-400/40 bg-red-500/15 p-1.5 text-red-200 transition-colors hover:bg-red-600 hover:text-white"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

@@ -7,10 +7,10 @@ import { cn } from '@/lib/utils';
 import type { SiteContentSettings } from '@/types/laps';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+  'w-full rounded-xl border border-slate-500/60 bg-[#0d1422] px-3 py-2 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm';
 
 const LABEL_CLASS =
-  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600';
+  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-300';
 
 interface AdminSiteContentManagerProps {
   onFlash: (message: string) => void;
@@ -79,19 +79,19 @@ export function AdminSiteContentManager({ onFlash }: AdminSiteContentManagerProp
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-slate-300">
           Actualizá estos textos cada vez que arranca una temporada nueva.
         </p>
         {isDirty && (
-          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+          <span className="rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
             Cambios sin guardar
           </span>
         )}
       </div>
 
       {/* Bloque 1: Temporada y barra superior */}
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-        <h3 className="text-sm font-bold text-slate-900">
+      <div className="space-y-3 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4">
+        <h3 className="text-sm font-bold text-slate-50">
           Temporada y barra superior
         </h3>
 
@@ -113,7 +113,7 @@ export function AdminSiteContentManager({ onFlash }: AdminSiteContentManagerProp
               <button
                 type="button"
                 onClick={handleApplySeasonToTexts}
-                className="shrink-0 rounded-xl border border-[#1d4ed8]/25 bg-sky-50 px-3 py-2 text-xs font-bold text-[#0c2348] hover:bg-[#0c2348] hover:text-white"
+                className="shrink-0 rounded-xl border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-3 py-2 text-xs font-bold text-sky-200 transition-colors hover:bg-[#38bdf8]/30 hover:text-white"
               >
                 Aplicar
               </button>
@@ -150,8 +150,8 @@ export function AdminSiteContentManager({ onFlash }: AdminSiteContentManagerProp
       </div>
 
       {/* Bloque 2: Títulos y textos de la portada (Inicio) */}
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
-        <h3 className="text-sm font-bold text-slate-900">
+      <div className="space-y-4 rounded-2xl border border-slate-600/50 bg-[#1a253a] p-4">
+        <h3 className="text-sm font-bold text-slate-50">
           Títulos y textos de la portada (Inicio)
         </h3>
 
@@ -323,7 +323,7 @@ export function AdminSiteContentManager({ onFlash }: AdminSiteContentManagerProp
         <button
           type="button"
           onClick={() => void handleRestore()}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
         >
           Restaurar originales
         </button>

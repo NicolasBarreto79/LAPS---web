@@ -20,10 +20,10 @@ import { cn } from '@/lib/utils';
 import type { HistoricalClass, SubLeague } from '@/types/laps';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+  'w-full rounded-xl border border-slate-500/60 bg-[#0d1422] px-3 py-2 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm';
 
 const LABEL_CLASS =
-  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600';
+  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-300';
 
 type ChampImportMode = 'merge' | 'replace_scope' | 'replace_all';
 type DriverImportMode = 'merge' | 'replace_metric' | 'replace_all';
@@ -278,15 +278,15 @@ export function AdminHistoricalImportPanel({
             : 'Pegá desde Excel (ej: Piloto\tVictorias / Títulos / Presencias)...';
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#1d4ed8]/30 bg-sky-50/40 p-4">
+    <div className="space-y-4 rounded-2xl border border-[#38bdf8]/40 bg-[#121b2c] p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="text-sm font-bold text-slate-900">
+          <h4 className="text-sm font-bold text-slate-50">
             {kind === 'champions'
               ? `Importar Excel — ${effectiveClass} · ${leagueDisplayLabel(effectiveLeague)}`
               : `Importar Excel — ${metricTitle(targetMetric)}`}
           </h4>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-400">
             Subí un archivo <strong>.xlsx</strong>, <strong>.xls</strong> o{' '}
             <strong>.csv</strong>, o copiá y pegá las filas desde Excel / Google Sheets.
           </p>
@@ -294,7 +294,7 @@ export function AdminHistoricalImportPanel({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+          className="rounded-lg border border-slate-500/50 bg-[#1f2d45] px-3 py-1 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
         >
           Cerrar
         </button>
@@ -302,25 +302,25 @@ export function AdminHistoricalImportPanel({
 
       {/* Fuente: Archivo o pegado */}
       <div className="grid gap-3 lg:grid-cols-2">
-        <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-white p-3.5">
+        <div className="space-y-2 rounded-xl border border-dashed border-slate-500/60 bg-[#1a253a] p-3.5">
           <span className={LABEL_CLASS}>1. Subir archivo Excel / CSV</span>
           <input
             ref={fileInputRef}
             type="file"
             accept=".xlsx,.xls,.csv,.tsv,.txt"
             onChange={(e) => void handleFileChange(e.target.files?.[0] ?? null)}
-            className="block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0c2348] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#1d4ed8]"
+            className="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1d4ed8] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#2563eb]"
           />
           {readingFile && (
-            <p className="text-xs font-semibold text-[#1d4ed8]">Leyendo archivo...</p>
+            <p className="text-xs font-semibold text-[#38bdf8]">Leyendo archivo...</p>
           )}
           {fileName && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1.5 text-xs text-emerald-200">
               <span className="truncate font-semibold">{fileName}</span>
               <button
                 type="button"
                 onClick={handleClearSource}
-                className="font-bold underline hover:text-emerald-950"
+                className="font-bold underline hover:text-white"
               >
                 Quitar
               </button>
@@ -368,9 +368,9 @@ export function AdminHistoricalImportPanel({
       {kind === 'champions' ? (
         isScopedChampions ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+            <div className="rounded-xl border border-slate-600/50 bg-[#1a253a] px-3.5 py-2.5">
               <span className={LABEL_CLASS}>Destino fijo</span>
-              <p className="text-sm font-bold text-[#0c2348]">
+              <p className="text-sm font-bold text-[#38bdf8]">
                 {effectiveClass} · {leagueDisplayLabel(effectiveLeague)}
               </p>
             </div>
@@ -522,23 +522,23 @@ export function AdminHistoricalImportPanel({
       )}
 
       {errorMsg && (
-        <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+        <p className="rounded-xl border border-red-400/35 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-200">
           {errorMsg}
         </p>
       )}
 
       {/* Vista previa */}
       {kind === 'champions' && championsPreview && (
-        <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
+        <div className="space-y-2.5 rounded-xl border border-slate-600/50 bg-[#1a253a] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-slate-900">
+            <span className="font-bold text-slate-50">
               {championsPreview.items.length} registros listos para importar
               {championsPreview.skipped > 0
                 ? ` · ${championsPreview.skipped} filas ignoradas`
                 : ''}
             </span>
             {championsPreview.detectedHeaders.length > 0 && (
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-slate-400">
                 Columnas: {championsPreview.detectedHeaders.join(' | ')}
               </span>
             )}
@@ -547,16 +547,16 @@ export function AdminHistoricalImportPanel({
           {championsPreview.warnings.map((w, idx) => (
             <p
               key={idx}
-              className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800"
+              className="rounded-lg border border-amber-400/35 bg-amber-500/15 px-2.5 py-1.5 text-[11px] text-amber-200"
             >
               {w}
             </p>
           ))}
 
           {championsPreview.items.length > 0 && (
-            <div className="max-h-56 overflow-auto rounded-lg border border-slate-200 bg-white">
+            <div className="max-h-56 overflow-auto rounded-lg border border-slate-600/50 bg-[#0d1422]">
               <table className="w-full min-w-[480px] text-left text-[11px]">
-                <thead className="sticky top-0 bg-slate-100 font-bold uppercase text-slate-600">
+                <thead className="sticky top-0 bg-[#0f1726] font-bold uppercase text-slate-200">
                   <tr>
                     <th className="px-2.5 py-2">Temp.</th>
                     <th className="px-2.5 py-2">Año</th>
@@ -567,20 +567,20 @@ export function AdminHistoricalImportPanel({
                 </thead>
                 <tbody>
                   {championsPreview.items.slice(0, 20).map((row) => (
-                    <tr key={row.id} className="border-t border-slate-100">
-                      <td className="px-2.5 py-1.5 font-bold tabular-nums text-[#1d4ed8]">
+                    <tr key={row.id} className="border-t border-slate-700/60 odd:bg-[#1a253a] even:bg-[#141d2e]">
+                      <td className="px-2.5 py-1.5 font-bold tabular-nums text-[#38bdf8]">
                         {row.seasonLabel}
                       </td>
-                      <td className="px-2.5 py-1.5 tabular-nums text-slate-600">
+                      <td className="px-2.5 py-1.5 tabular-nums text-slate-300">
                         {row.year > 0 ? row.year : '—'}
                       </td>
-                      <td className="px-2.5 py-1.5 font-semibold text-slate-900">
+                      <td className="px-2.5 py-1.5 font-semibold text-slate-50">
                         {row.championName}
                       </td>
-                      <td className="px-2.5 py-1.5 text-slate-600">
+                      <td className="px-2.5 py-1.5 text-slate-300">
                         {row.runnerUpName || '—'}
                       </td>
-                      <td className="px-2.5 py-1.5 text-slate-500">
+                      <td className="px-2.5 py-1.5 text-slate-400">
                         {row.thirdPlaceName || '—'}
                       </td>
                     </tr>
@@ -588,7 +588,7 @@ export function AdminHistoricalImportPanel({
                 </tbody>
               </table>
               {championsPreview.items.length > 20 && (
-                <p className="border-t border-slate-100 bg-slate-50 px-3 py-1.5 text-center text-[11px] text-slate-500">
+                <p className="border-t border-slate-700/60 bg-[#0f1726] px-3 py-1.5 text-center text-[11px] text-slate-400">
                   Mostrando 20 de {championsPreview.items.length} registros.
                 </p>
               )}
@@ -598,16 +598,16 @@ export function AdminHistoricalImportPanel({
       )}
 
       {kind === 'drivers' && driversPreview && (
-        <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
+        <div className="space-y-2.5 rounded-xl border border-slate-600/50 bg-[#1a253a] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-slate-900">
+            <span className="font-bold text-slate-50">
               {driversPreview.items.length} pilotos listos para importar
               {driversPreview.skipped > 0
                 ? ` · ${driversPreview.skipped} filas ignoradas`
                 : ''}
             </span>
             {driversPreview.detectedHeaders.length > 0 && (
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-slate-400">
                 Columnas: {driversPreview.detectedHeaders.join(' | ')}
               </span>
             )}
@@ -616,16 +616,16 @@ export function AdminHistoricalImportPanel({
           {driversPreview.warnings.map((w, idx) => (
             <p
               key={idx}
-              className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800"
+              className="rounded-lg border border-amber-400/35 bg-amber-500/15 px-2.5 py-1.5 text-[11px] text-amber-200"
             >
               {w}
             </p>
           ))}
 
           {driversPreview.items.length > 0 && (
-            <div className="max-h-56 overflow-auto rounded-lg border border-slate-200 bg-white">
+            <div className="max-h-56 overflow-auto rounded-lg border border-slate-600/50 bg-[#0d1422]">
               <table className="w-full min-w-[420px] text-left text-[11px]">
-                <thead className="sticky top-0 bg-slate-100 font-bold uppercase text-slate-600">
+                <thead className="sticky top-0 bg-[#0f1726] font-bold uppercase text-slate-200">
                   <tr>
                     <th className="px-2.5 py-2">Piloto</th>
                     {(!targetMetric || targetMetric === 'wins') && (
@@ -650,36 +650,36 @@ export function AdminHistoricalImportPanel({
                 </thead>
                 <tbody>
                   {driversPreview.items.slice(0, 20).map((row) => (
-                    <tr key={row.id} className="border-t border-slate-100">
-                      <td className="px-2.5 py-1.5 font-semibold text-slate-900">
+                    <tr key={row.id} className="border-t border-slate-700/60 odd:bg-[#1a253a] even:bg-[#141d2e]">
+                      <td className="px-2.5 py-1.5 font-semibold text-slate-50">
                         {row.pilotName}
                       </td>
                       {(!targetMetric || targetMetric === 'wins') && (
                         <>
-                          <td className="px-2.5 py-1.5 text-center tabular-nums text-slate-600">
+                          <td className="px-2.5 py-1.5 text-center tabular-nums text-slate-300">
                             {row.winsC1} / {row.winsC2} / {row.winsAms}
                           </td>
-                          <td className="px-2.5 py-1.5 text-right font-bold tabular-nums text-[#0c2348]">
+                          <td className="px-2.5 py-1.5 text-right font-bold tabular-nums text-[#38bdf8]">
                             {row.totalWins}
                           </td>
                         </>
                       )}
                       {(!targetMetric || targetMetric === 'titles') && (
                         <>
-                          <td className="px-2.5 py-1.5 text-center tabular-nums text-slate-600">
+                          <td className="px-2.5 py-1.5 text-center tabular-nums text-slate-300">
                             {row.titlesTp} / {row.titlesRoc} / {row.titlesSilver}
                           </td>
-                          <td className="px-2.5 py-1.5 text-right font-bold tabular-nums text-[#1d4ed8]">
+                          <td className="px-2.5 py-1.5 text-right font-bold tabular-nums text-[#38bdf8]">
                             {row.totalTitles}
                           </td>
                         </>
                       )}
                       {(!targetMetric || targetMetric === 'appearances') && (
                         <>
-                          <td className="px-2.5 py-1.5 text-center tabular-nums text-slate-600">
+                          <td className="px-2.5 py-1.5 text-center tabular-nums text-slate-300">
                             {row.appearancesC1 ?? 0} / {row.appearancesC2 ?? 0} / {row.appearancesAms ?? 0}
                           </td>
-                          <td className="px-2.5 py-1.5 text-right font-bold tabular-nums text-slate-900">
+                          <td className="px-2.5 py-1.5 text-right font-bold tabular-nums text-slate-50">
                             {row.totalAppearances ?? 0}
                           </td>
                         </>
@@ -689,7 +689,7 @@ export function AdminHistoricalImportPanel({
                 </tbody>
               </table>
               {driversPreview.items.length > 20 && (
-                <p className="border-t border-slate-100 bg-slate-50 px-3 py-1.5 text-center text-[11px] text-slate-500">
+                <p className="border-t border-slate-700/60 bg-[#0f1726] px-3 py-1.5 text-center text-[11px] text-slate-400">
                   Mostrando 20 de {driversPreview.items.length} pilotos.
                 </p>
               )}
@@ -703,7 +703,7 @@ export function AdminHistoricalImportPanel({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+          className="rounded-xl border border-slate-500/50 bg-[#1f2d45] px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
         >
           Cancelar
         </button>

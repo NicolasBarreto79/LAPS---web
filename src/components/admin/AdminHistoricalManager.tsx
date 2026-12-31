@@ -23,10 +23,10 @@ import type {
 } from '@/types/laps';
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]/20 sm:text-sm';
+  'w-full rounded-xl border border-slate-500/60 bg-[#0d1422] px-3 py-2 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm';
 
 const LABEL_CLASS =
-  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600';
+  'mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-300';
 
 type BlockKey = 'tp' | 'roc' | 'silver' | 'wins' | 'titles' | 'appearances';
 
@@ -148,27 +148,27 @@ function ChampionStatBlock({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white">
+    <div className="rounded-2xl border border-slate-600/50 bg-[#1a253a]">
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 rounded-2xl"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-[#1f2d45]"
       >
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="border-l-4 border-[#1d4ed8] pl-2.5 text-xs font-bold tracking-tight text-slate-900 sm:text-sm">
+          <span className="border-l-4 border-[#38bdf8] pl-2.5 text-xs font-bold tracking-tight text-slate-50 sm:text-sm">
             {title}
           </span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-slate-700">
+          <span className="rounded-full border border-slate-500/40 bg-slate-700/60 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-slate-200">
             {rows.length} {rows.length === 1 ? 'registro' : 'registros'}
           </span>
         </div>
-        <span className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-700">
+        <span className="shrink-0 rounded-lg border border-slate-500/50 bg-[#1f2d45] px-3 py-1 text-[11px] font-bold text-slate-100">
           {open ? 'Minimizar' : 'Editar / Excel'}
         </span>
       </button>
 
       {open && (
-        <div className="space-y-3 border-t border-slate-200 p-4">
+        <div className="space-y-3 border-t border-slate-600/50 p-4">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
             <input
               type="text"
@@ -182,7 +182,7 @@ function ChampionStatBlock({
                 type="button"
                 disabled={rows.length === 0}
                 onClick={() => void handleClear()}
-                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700 hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-red-400/40 bg-red-500/15 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Vaciar
               </button>
@@ -192,7 +192,7 @@ function ChampionStatBlock({
                   setFormOpen(false);
                   setImportOpen((prev) => !prev);
                 }}
-                className="rounded-xl border border-[#1d4ed8]/30 bg-sky-50 px-3.5 py-2 text-xs font-bold text-[#0c2348] hover:bg-[#1d4ed8] hover:text-white"
+                className="rounded-xl border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-3.5 py-2 text-xs font-bold text-sky-200 transition-colors hover:bg-[#38bdf8]/30 hover:text-white"
               >
                 {importOpen ? 'Cerrar importador' : 'Importar Excel'}
               </button>
@@ -231,10 +231,10 @@ function ChampionStatBlock({
           {formOpen && (
             <form
               onSubmit={handleSave}
-              className="space-y-3 rounded-2xl border border-[#1d4ed8]/25 bg-slate-50/60 p-4"
+              className="space-y-3 rounded-2xl border border-[#38bdf8]/35 bg-[#121b2c] p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-slate-900">
+                <h4 className="text-sm font-bold text-slate-50">
                   {editingId ? `Editando T${season}` : `Agregar temporada en ${title}`}
                 </h4>
                 {editingId && (
@@ -244,7 +244,7 @@ function ChampionStatBlock({
                       resetForm();
                       setFormOpen(false);
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                    className="rounded-lg border border-slate-500/50 bg-[#1f2d45] px-3 py-1 text-xs font-semibold text-slate-100 hover:bg-[#283a58]"
                   >
                     Cancelar
                   </button>
@@ -317,10 +317,10 @@ function ChampionStatBlock({
             </form>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl border border-slate-600/50">
             <div className="max-h-80 overflow-y-auto">
               <table className="w-full min-w-[560px] text-left text-xs">
-                <thead className="sticky top-0 bg-slate-100 font-bold uppercase text-slate-600">
+                <thead className="sticky top-0 bg-[#0f1726] font-bold uppercase text-slate-200">
                   <tr>
                     <th className="px-3.5 py-2.5">Temp.</th>
                     <th className="px-3.5 py-2.5">Año</th>
@@ -335,7 +335,7 @@ function ChampionStatBlock({
                     <tr>
                       <td
                         colSpan={showThird ? 6 : 5}
-                        className="px-4 py-6 text-center text-slate-500"
+                        className="px-4 py-6 text-center text-slate-400"
                       >
                         No hay registros cargados en esta tabla.
                       </td>
@@ -344,22 +344,22 @@ function ChampionStatBlock({
                     filtered.map((row) => (
                       <tr
                         key={row.id}
-                        className="border-t border-slate-100 odd:bg-white even:bg-slate-50/70"
+                        className="border-t border-slate-700/60 odd:bg-[#1a253a] even:bg-[#141d2e]"
                       >
-                        <td className="px-3.5 py-2 font-bold tabular-nums text-[#1d4ed8]">
+                        <td className="px-3.5 py-2 font-bold tabular-nums text-[#38bdf8]">
                           {row.seasonLabel}
                         </td>
-                        <td className="px-3.5 py-2 tabular-nums text-slate-600">
+                        <td className="px-3.5 py-2 tabular-nums text-slate-300">
                           {row.year > 0 ? row.year : '—'}
                         </td>
-                        <td className="px-3.5 py-2 font-semibold text-slate-900">
+                        <td className="px-3.5 py-2 font-semibold text-slate-50">
                           {row.championName}
                         </td>
-                        <td className="px-3.5 py-2 text-slate-600">
+                        <td className="px-3.5 py-2 text-slate-300">
                           {row.runnerUpName || '—'}
                         </td>
                         {showThird && (
-                          <td className="px-3.5 py-2 text-slate-500">
+                          <td className="px-3.5 py-2 text-slate-400">
                             {row.thirdPlaceName || '—'}
                           </td>
                         )}
@@ -368,7 +368,7 @@ function ChampionStatBlock({
                             <button
                               type="button"
                               onClick={() => startEdit(row)}
-                              className="rounded-lg bg-[#1d4ed8]/10 px-2.5 py-1 text-[11px] font-bold text-[#0c2348] hover:bg-[#0c2348] hover:text-white"
+                              className="rounded-lg border border-[#38bdf8]/35 bg-[#38bdf8]/15 px-2.5 py-1 text-[11px] font-bold text-sky-200 transition-colors hover:bg-[#38bdf8]/30 hover:text-white"
                             >
                               Editar
                             </button>
@@ -376,7 +376,7 @@ function ChampionStatBlock({
                               type="button"
                               aria-label={`Eliminar ${row.seasonLabel} de ${title}`}
                               onClick={() => void handleDelete(row)}
-                              className="rounded-lg bg-red-50 p-1.5 text-red-600 hover:bg-red-600 hover:text-white"
+                              className="rounded-lg border border-red-400/35 bg-red-500/15 p-1.5 text-red-200 hover:bg-red-600 hover:text-white"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -564,27 +564,27 @@ function DriverMetricBlock({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white">
+    <div className="rounded-2xl border border-slate-600/50 bg-[#1a253a]">
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 rounded-2xl"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-[#1f2d45]"
       >
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="border-l-4 border-[#1d4ed8] pl-2.5 text-xs font-bold tracking-tight text-slate-900 sm:text-sm">
+          <span className="border-l-4 border-[#38bdf8] pl-2.5 text-xs font-bold tracking-tight text-slate-50 sm:text-sm">
             {title}
           </span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-slate-700">
+          <span className="rounded-full border border-slate-500/40 bg-slate-700/60 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-slate-200">
             {metricRows.length} {metricRows.length === 1 ? 'piloto' : 'pilotos'}
           </span>
         </div>
-        <span className="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-700">
+        <span className="shrink-0 rounded-lg border border-slate-500/50 bg-[#1f2d45] px-3 py-1 text-[11px] font-bold text-slate-100">
           {open ? 'Minimizar' : 'Editar / Excel'}
         </span>
       </button>
 
       {open && (
-        <div className="space-y-3 border-t border-slate-200 p-4">
+        <div className="space-y-3 border-t border-slate-600/50 p-4">
           <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
             <input
               type="text"
@@ -598,7 +598,7 @@ function DriverMetricBlock({
                 type="button"
                 disabled={metricRows.length === 0}
                 onClick={() => void handleClear()}
-                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700 hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-red-400/40 bg-red-500/15 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Vaciar
               </button>
@@ -608,7 +608,7 @@ function DriverMetricBlock({
                   setFormOpen(false);
                   setImportOpen((prev) => !prev);
                 }}
-                className="rounded-xl border border-[#1d4ed8]/30 bg-sky-50 px-3.5 py-2 text-xs font-bold text-[#0c2348] hover:bg-[#1d4ed8] hover:text-white"
+                className="rounded-xl border border-[#38bdf8]/40 bg-[#38bdf8]/15 px-3.5 py-2 text-xs font-bold text-sky-200 transition-colors hover:bg-[#38bdf8]/30 hover:text-white"
               >
                 {importOpen ? 'Cerrar importador' : 'Importar Excel'}
               </button>
@@ -647,10 +647,10 @@ function DriverMetricBlock({
           {formOpen && (
             <form
               onSubmit={handleSave}
-              className="space-y-3 rounded-2xl border border-[#1d4ed8]/25 bg-slate-50/60 p-4"
+              className="space-y-3 rounded-2xl border border-[#38bdf8]/35 bg-[#121b2c] p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-slate-900">
+                <h4 className="text-sm font-bold text-slate-50">
                   {editingStat ? `Editando piloto: ${editingStat.pilotName}` : `Agregar piloto en ${title}`}
                 </h4>
                 {editingStat && (
@@ -660,7 +660,7 @@ function DriverMetricBlock({
                       resetForm();
                       setFormOpen(false);
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                    className="rounded-lg border border-slate-500/50 bg-[#1f2d45] px-3 py-1 text-xs font-semibold text-slate-100 hover:bg-[#283a58]"
                   >
                     Cancelar
                   </button>
@@ -730,10 +730,10 @@ function DriverMetricBlock({
             </form>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl border border-slate-600/50">
             <div className="max-h-80 overflow-y-auto">
               <table className="w-full min-w-[560px] text-left text-xs">
-                <thead className="sticky top-0 bg-slate-100 font-bold uppercase text-slate-600">
+                <thead className="sticky top-0 bg-[#0f1726] font-bold uppercase text-slate-200">
                   <tr>
                     <th className="px-3.5 py-2.5">Piloto</th>
                     <th className="px-3.5 py-2.5 text-center">{labels.a}</th>
@@ -746,7 +746,7 @@ function DriverMetricBlock({
                 <tbody>
                   {filtered.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
+                      <td colSpan={6} className="px-4 py-6 text-center text-slate-400">
                         No hay pilotos cargados en esta tabla.
                       </td>
                     </tr>
@@ -780,26 +780,26 @@ function DriverMetricBlock({
                       return (
                         <tr
                           key={stat.id}
-                          className="border-t border-slate-100 odd:bg-white even:bg-slate-50/70"
+                          className="border-t border-slate-700/60 odd:bg-[#1a253a] even:bg-[#141d2e]"
                         >
-                          <td className="px-3.5 py-2 font-semibold text-slate-900">
+                          <td className="px-3.5 py-2 font-semibold text-slate-50">
                             {stat.pilotName}
                             {stat.activeSinceSeason && stat.activeSinceSeason !== '—' && (
-                              <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                              <span className="ml-1.5 text-[11px] font-normal text-slate-400">
                                 ({stat.activeSinceSeason})
                               </span>
                             )}
                           </td>
-                          <td className="px-3.5 py-2 text-center tabular-nums text-slate-600">
+                          <td className="px-3.5 py-2 text-center tabular-nums text-slate-300">
                             {colA}
                           </td>
-                          <td className="px-3.5 py-2 text-center tabular-nums text-slate-600">
+                          <td className="px-3.5 py-2 text-center tabular-nums text-slate-300">
                             {colB}
                           </td>
-                          <td className="px-3.5 py-2 text-center tabular-nums text-slate-600">
+                          <td className="px-3.5 py-2 text-center tabular-nums text-slate-300">
                             {colC}
                           </td>
-                          <td className="px-3.5 py-2 text-right font-extrabold tabular-nums text-[#0c2348]">
+                          <td className="px-3.5 py-2 text-right font-extrabold tabular-nums text-[#38bdf8]">
                             {colTotal}
                           </td>
                           <td className="px-3.5 py-2 text-right">
@@ -807,7 +807,7 @@ function DriverMetricBlock({
                               <button
                                 type="button"
                                 onClick={() => startEdit(stat)}
-                                className="rounded-lg bg-[#1d4ed8]/10 px-2.5 py-1 text-[11px] font-bold text-[#0c2348] hover:bg-[#0c2348] hover:text-white"
+                                className="rounded-lg border border-[#38bdf8]/35 bg-[#38bdf8]/15 px-2.5 py-1 text-[11px] font-bold text-sky-200 transition-colors hover:bg-[#38bdf8]/30 hover:text-white"
                               >
                                 Editar
                               </button>
@@ -815,7 +815,7 @@ function DriverMetricBlock({
                                 type="button"
                                 aria-label={`Quitar ${stat.pilotName} de ${title}`}
                                 onClick={() => void handleDelete(stat)}
-                                className="rounded-lg bg-red-50 p-1.5 text-red-600 hover:bg-red-600 hover:text-white"
+                                className="rounded-lg border border-red-400/35 bg-red-500/15 p-1.5 text-red-200 hover:bg-red-600 hover:text-white"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -891,7 +891,7 @@ export function AdminHistoricalManager({ onFlash }: AdminHistoricalManagerProps)
       {/* Cabecera: selector C1/C2 y borrado total */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="inline-flex gap-1 rounded-2xl border border-slate-200 bg-white p-1">
+          <div className="inline-flex gap-1 rounded-2xl border border-slate-600/50 bg-[#121b2c] p-1">
             {(['C1', 'C2'] as const).map((cls) => (
               <button
                 key={cls}
@@ -901,14 +901,14 @@ export function AdminHistoricalManager({ onFlash }: AdminHistoricalManagerProps)
                   'rounded-xl px-4 py-1.5 text-xs font-bold transition-colors',
                   adminClass === cls
                     ? 'bg-[#0c2348] bg-gradient-to-r from-[#0c2348] to-[#1d4ed8] text-white'
-                    : 'text-slate-600 hover:text-slate-950'
+                    : 'text-slate-300 hover:text-white'
                 )}
               >
                 {cls}
               </button>
             ))}
           </div>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-slate-400">
             Elegí una estadística para agregar, editar o importar su Excel.
           </span>
         </div>
@@ -920,7 +920,7 @@ export function AdminHistoricalManager({ onFlash }: AdminHistoricalManagerProps)
             data.historicalDriverStats.length === 0
           }
           onClick={() => void handleClearAllHistory()}
-          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700 transition-colors hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-xl border border-red-400/40 bg-red-500/15 px-3.5 py-2 text-xs font-bold text-red-200 transition-colors hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
           Eliminar todos los datos históricos
         </button>

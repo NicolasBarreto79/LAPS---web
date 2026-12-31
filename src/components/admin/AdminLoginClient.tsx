@@ -67,7 +67,7 @@ export function AdminLoginClient() {
 
   return (
     <PageTransition className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-3xl border border-white/10 bg-[#111622] p-5 text-[#F2F2F2] shadow-float sm:p-8">
+      <div className="rounded-3xl border border-slate-500/45 bg-[#162033] p-5 text-[#F2F2F2] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)] sm:p-8">
         <div className="flex flex-col items-center text-center">
           <LapsCrest size="lg" />
           <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#38bdf8]">
@@ -98,7 +98,7 @@ export function AdminLoginClient() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@laps.com.ar"
-              className="w-full rounded-2xl border border-white/15 bg-[#161c2a] px-4 py-3 text-base text-[#F2F2F2] placeholder:text-slate-500 focus:border-[#438FCB] focus:bg-[#1a2233] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:text-sm"
+              className="w-full rounded-2xl border border-slate-500/60 bg-[#0d1422] px-4 py-3 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm"
             />
           </div>
 
@@ -118,7 +118,7 @@ export function AdminLoginClient() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-2xl border border-white/15 bg-[#161c2a] px-4 py-3 pr-20 text-base text-[#F2F2F2] placeholder:text-slate-500 focus:border-[#438FCB] focus:bg-[#1a2233] focus:outline-none focus:ring-2 focus:ring-[#438FCB]/30 sm:text-sm"
+                className="w-full rounded-2xl border border-slate-500/60 bg-[#0d1422] px-4 py-3 pr-20 text-base text-slate-100 placeholder:text-slate-400 focus:border-[#38bdf8] focus:bg-[#10192b] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30 sm:text-sm"
               />
               <button
                 type="button"

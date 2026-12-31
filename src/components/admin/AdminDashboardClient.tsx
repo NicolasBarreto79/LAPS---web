@@ -82,21 +82,21 @@ export function AdminDashboardClient() {
   return (
     <PageTransition className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       {/* Cabecera simple */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-500/45 bg-[#162033] p-4 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)] sm:p-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#1d4ed8]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#38bdf8]">
               Administración L.A.P.S.
             </p>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               <span>Conectado como Admin</span>
             </span>
           </div>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl">
             Panel de Control
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-300">
             {adminEmail ? `Sesión: ${adminEmail} · ` : ''}
             Tocá cualquier apartado para desplegarlo y editarlo.{' '}
             {isSupabaseMode ? 'Supabase activo.' : 'Modo local persistente.'}
@@ -108,7 +108,7 @@ export function AdminDashboardClient() {
             <button
               type="button"
               onClick={minimizeAll}
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="rounded-2xl border border-slate-500/50 bg-[#1f2d45] px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
             >
               Minimizar todo
             </button>
@@ -120,7 +120,7 @@ export function AdminDashboardClient() {
                 resetDemoData();
                 flash('Datos demo restablecidos.');
               }}
-              className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="rounded-2xl border border-slate-500/50 bg-[#1f2d45] px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-400/60 hover:bg-[#283a58]"
             >
               Restablecer demo
             </button>
@@ -128,7 +128,7 @@ export function AdminDashboardClient() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+            className="rounded-2xl border border-red-400/40 bg-red-500/15 px-4 py-2 text-xs font-semibold text-red-200 transition-colors hover:bg-red-600 hover:text-white"
           >
             Cerrar sesión
           </button>
@@ -136,7 +136,7 @@ export function AdminDashboardClient() {
       </div>
 
       {feedback && (
-        <div className="mt-4 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-[#0c2348]">
+        <div className="mt-4 rounded-2xl border border-[#38bdf8]/35 bg-[#38bdf8]/15 px-4 py-3 text-sm font-semibold text-sky-200">
           {feedback}
         </div>
       )}
